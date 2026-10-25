@@ -1,0 +1,3426 @@
+[
+  {
+    "key": "qwen4-max",
+    "name": "Qwen4 Max",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen4-max",
+    "inPrice": 1.425,
+    "outPrice": 4.275,
+    "context": 1000000,
+    "created": 1794795526,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.018786,
+      "8000": 0.03657
+    }
+  },
+  {
+    "key": "qwen3.8-max-prime",
+    "name": "Qwen3.8 Max Prime",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.8-max-prime",
+    "inPrice": 4,
+    "outPrice": 12,
+    "context": 1000000,
+    "created": 1790191228,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.050925,
+      "8000": 0.100845
+    }
+  },
+  {
+    "key": "qwen3.8-omni-flash",
+    "name": "Qwen3.8 Omni Flash",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.8-omni-flash",
+    "inPrice": 0.15,
+    "outPrice": 0.47,
+    "context": 1000000,
+    "created": 1789959954,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002956,
+      "8000": 0.004911
+    }
+  },
+  {
+    "key": "qwen3.8-max-0902",
+    "name": "Qwen3.8 Max (0902)",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.8-max-0902",
+    "inPrice": 2,
+    "outPrice": 6,
+    "context": 1000000,
+    "created": 1788469704,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.025963,
+      "8000": 0.050923
+    }
+  },
+  {
+    "key": "qwen3.8-flash",
+    "name": "Qwen3.8 Flash",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.8-flash",
+    "inPrice": 0.15,
+    "outPrice": 0.47,
+    "context": 1000000,
+    "created": 1787773060,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002956,
+      "8000": 0.004911
+    }
+  },
+  {
+    "key": "qwen3.8-27b",
+    "name": "Qwen3.8 27B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.8-27b",
+    "inPrice": 0.06,
+    "outPrice": 1.96,
+    "context": 1024000,
+    "created": 1786722910,
+    "maxOut": 900000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.009154,
+      "8000": 0.017308
+    }
+  },
+  {
+    "key": "qwen3.8-2.4t-a95b",
+    "name": "Qwen3.8 2.4T A95B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.8-2.4t-a95b",
+    "inPrice": 2,
+    "outPrice": 6,
+    "context": 1000000,
+    "created": 1786551702,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.025963,
+      "8000": 0.050923
+    }
+  },
+  {
+    "key": "qwen3.7-flash",
+    "name": "Qwen3.7 Flash",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.7-flash",
+    "inPrice": 0.03,
+    "outPrice": 0.13,
+    "context": 1000000,
+    "created": 1785190561,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001541,
+      "8000": 0.002082
+    }
+  },
+  {
+    "key": "qwen3.7-plus",
+    "name": "Qwen3.7 Plus",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.7-plus",
+    "inPrice": 0.32,
+    "outPrice": 1.28,
+    "context": 1000000,
+    "created": 1780491783,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.006326,
+      "8000": 0.01165
+    }
+  },
+  {
+    "key": "qwen3.7-max",
+    "name": "Qwen3.7 Max",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.7-max",
+    "inPrice": 1.475,
+    "outPrice": 4.425,
+    "context": 1000000,
+    "created": 1779376861,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.01941,
+      "8000": 0.037818
+    }
+  },
+  {
+    "key": "qwen3.6-flash",
+    "name": "Qwen3.6 Flash",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.6-flash",
+    "inPrice": 0.1875,
+    "outPrice": 1.125,
+    "context": 1000000,
+    "created": 1777261362,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005681,
+      "8000": 0.010361
+    }
+  },
+  {
+    "key": "qwen3.6-35b-a3b",
+    "name": "Qwen3.6 35B A3B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.6-35b-a3b",
+    "inPrice": 0.12,
+    "outPrice": 0.9,
+    "context": 262144,
+    "created": 1777260255,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.004703,
+      "8000": 0.008405
+    }
+  },
+  {
+    "key": "qwen3.6-27b",
+    "name": "Qwen3.6 27B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.6-27b",
+    "inPrice": 0.25,
+    "outPrice": 2,
+    "context": 262144,
+    "created": 1777255064,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.009321,
+      "8000": 0.017641
+    }
+  },
+  {
+    "key": "qwen3.6-plus",
+    "name": "Qwen3.6 Plus",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.6-plus",
+    "inPrice": 0.325,
+    "outPrice": 1.95,
+    "context": 1000000,
+    "created": 1775133557,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.009113,
+      "8000": 0.017225
+    }
+  },
+  {
+    "key": "qwen3.5-9b",
+    "name": "Qwen3.5-9B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.5-9b",
+    "inPrice": 0.085,
+    "outPrice": 0.125,
+    "context": 262144,
+    "created": 1773152396,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001521,
+      "8000": 0.002041
+    }
+  },
+  {
+    "key": "qwen3.5-35b-a3b",
+    "name": "Qwen3.5-35B-A3B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.5-35b-a3b",
+    "inPrice": 0.14,
+    "outPrice": 1,
+    "context": 262144,
+    "created": 1772053822,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005161,
+      "8000": 0.009321
+    }
+  },
+  {
+    "key": "qwen3.5-27b",
+    "name": "Qwen3.5-27B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.5-27b",
+    "inPrice": 0.26,
+    "outPrice": 2.6,
+    "context": 262144,
+    "created": 1772053810,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.011817,
+      "8000": 0.022633
+    }
+  },
+  {
+    "key": "qwen3.5-122b-a10b",
+    "name": "Qwen3.5-122B-A10B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.5-122b-a10b",
+    "inPrice": 0.26,
+    "outPrice": 2.08,
+    "context": 262144,
+    "created": 1772053789,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.009654,
+      "8000": 0.018306
+    }
+  },
+  {
+    "key": "qwen3.5-flash-02-23",
+    "name": "Qwen3.5-Flash",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.5-flash-02-23",
+    "inPrice": 0.065,
+    "outPrice": 0.26,
+    "context": 1000000,
+    "created": 1772053776,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002082,
+      "8000": 0.003164
+    }
+  },
+  {
+    "key": "qwen3.5-plus-02-15",
+    "name": "Qwen3.5 Plus 2026-02-15",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.5-plus-02-15",
+    "inPrice": 0.26,
+    "outPrice": 1.56,
+    "context": 1000000,
+    "created": 1771229416,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.00749,
+      "8000": 0.01398
+    }
+  },
+  {
+    "key": "qwen3.5-397b-a17b",
+    "name": "Qwen3.5 397B A17B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3.5-397b-a17b",
+    "inPrice": 0.5,
+    "outPrice": 3.6,
+    "context": 262144,
+    "created": 1771223018,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.015977,
+      "8000": 0.030953
+    }
+  },
+  {
+    "key": "qwen3-coder-next",
+    "name": "Qwen3 Coder Next",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-coder-next",
+    "inPrice": 0.12,
+    "outPrice": 0.8,
+    "context": 262144,
+    "created": 1770164101,
+    "maxOut": 235929,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.004329,
+      "8000": 0.007657
+    }
+  },
+  {
+    "key": "qwen3-vl-8b-instruct",
+    "name": "Qwen3 VL 8B Instruct",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-vl-8b-instruct",
+    "inPrice": 0.25,
+    "outPrice": 0.75,
+    "context": 262144,
+    "created": 1760463308,
+    "maxOut": 235929,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.004121,
+      "8000": 0.007241
+    }
+  },
+  {
+    "key": "qwen3-vl-30b-a3b-instruct",
+    "name": "Qwen3 VL 30B A3B Instruct",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-vl-30b-a3b-instruct",
+    "inPrice": 0.15,
+    "outPrice": 0.6,
+    "context": 262144,
+    "created": 1759794476,
+    "maxOut": 16384,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.003497,
+      "8000": 0.005993
+    }
+  },
+  {
+    "key": "qwen3-vl-235b-a22b-instruct",
+    "name": "Qwen3 VL 235B A22B Instruct",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-vl-235b-a22b-instruct",
+    "inPrice": 0.21,
+    "outPrice": 1.9,
+    "context": 262144,
+    "created": 1758668687,
+    "maxOut": 32768,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.008905,
+      "8000": 0.016809
+    }
+  },
+  {
+    "key": "qwen3-coder-flash",
+    "name": "Qwen3 Coder Flash",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-coder-flash",
+    "inPrice": 0.195,
+    "outPrice": 0.975,
+    "context": 1000000,
+    "created": 1758115536,
+    "maxOut": 65536,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.005057,
+      "8000": 0.009113
+    }
+  },
+  {
+    "key": "qwen3-next-80b-a3b-instruct",
+    "name": "Qwen3 Next 80B A3B Instruct",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-next-80b-a3b-instruct",
+    "inPrice": 0.1,
+    "outPrice": 1.1,
+    "context": 262144,
+    "created": 1757612213,
+    "maxOut": 235929,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.005577,
+      "8000": 0.010153
+    }
+  },
+  {
+    "key": "qwen3-coder-30b-a3b-instruct",
+    "name": "Qwen3 Coder 30B A3B Instruct",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-coder-30b-a3b-instruct",
+    "inPrice": 0.07,
+    "outPrice": 0.28,
+    "context": 262144,
+    "created": 1753972379,
+    "maxOut": 235929,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.002165,
+      "8000": 0.00333
+    }
+  },
+  {
+    "key": "qwen3-30b-a3b-instruct-2507",
+    "name": "Qwen3 30B A3B Instruct 2507",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-30b-a3b-instruct-2507",
+    "inPrice": 0.1,
+    "outPrice": 0.3,
+    "context": 262144,
+    "created": 1753806965,
+    "maxOut": 235929,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.002249,
+      "8000": 0.003497
+    }
+  },
+  {
+    "key": "qwen3-coder",
+    "name": "Qwen3 Coder 480B A35B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-coder",
+    "inPrice": 0.3,
+    "outPrice": 1,
+    "context": 262144,
+    "created": 1753230546,
+    "maxOut": 65536,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.005161,
+      "8000": 0.009321
+    }
+  },
+  {
+    "key": "qwen3-235b-a22b-2507",
+    "name": "Qwen3 235B A22B Instruct 2507",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-235b-a22b-2507",
+    "inPrice": 0.14,
+    "outPrice": 0.8,
+    "context": 262144,
+    "created": 1753119555,
+    "maxOut": 235929,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.004329,
+      "8000": 0.007657
+    }
+  },
+  {
+    "key": "qwen3-30b-a3b",
+    "name": "Qwen3 30B A3B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-30b-a3b",
+    "inPrice": 0.12,
+    "outPrice": 0.5,
+    "context": 40960,
+    "created": 1745878604,
+    "maxOut": 36864,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003081,
+      "8000": 0.005161
+    }
+  },
+  {
+    "key": "qwen3-14b",
+    "name": "Qwen3 14B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-14b",
+    "inPrice": 0.12,
+    "outPrice": 0.24,
+    "context": 40960,
+    "created": 1745876478,
+    "maxOut": 36864,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001999,
+      "8000": 0.002997
+    }
+  },
+  {
+    "key": "qwen3-32b",
+    "name": "Qwen3 32B",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen3-32b",
+    "inPrice": 0.08,
+    "outPrice": 0.28,
+    "context": 131072,
+    "created": 1745875945,
+    "maxOut": 117964,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002165,
+      "8000": 0.00333
+    }
+  },
+  {
+    "key": "qwen2.5-vl-72b-instruct",
+    "name": "Qwen2.5 VL 72B Instruct",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen2.5-vl-72b-instruct",
+    "inPrice": 0.8,
+    "outPrice": 1,
+    "context": 128000,
+    "created": 1738410311,
+    "maxOut": 115200,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.005161,
+      "8000": 0.009321
+    }
+  },
+  {
+    "key": "qwen-plus",
+    "name": "Qwen-Plus",
+    "org": "Alibaba",
+    "openrouter": "qwen/qwen-plus",
+    "inPrice": 0.26,
+    "outPrice": 0.78,
+    "context": 1000000,
+    "created": 1738409840,
+    "maxOut": 32768,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.004246,
+      "8000": 0.00749
+    }
+  },
+  {
+    "key": "ergo-1.0",
+    "name": "Amazon Ergo",
+    "org": "Amazon",
+    "openrouter": "amazon/ergo-1.0",
+    "inPrice": 1,
+    "outPrice": 3,
+    "context": 1048576,
+    "created": 1796147413,
+    "maxOut": 943711,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.013482,
+      "8000": 0.025962
+    }
+  },
+  {
+    "key": "nova-2-lite-v1",
+    "name": "Nova 2 Lite",
+    "org": "Amazon",
+    "openrouter": "amazon/nova-2-lite-v1",
+    "inPrice": 0.3,
+    "outPrice": 2.5,
+    "context": 1000000,
+    "created": 1764696672,
+    "maxOut": 65535,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.011401,
+      "8000": 0.021801
+    }
+  },
+  {
+    "key": "nova-premier-v1",
+    "name": "Nova Premier 1.0",
+    "org": "Amazon",
+    "openrouter": "amazon/nova-premier-v1",
+    "inPrice": 2.5,
+    "outPrice": 12.5,
+    "context": 1000000,
+    "created": 1761950332,
+    "maxOut": 32000,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.053003,
+      "8000": 0.105003
+    }
+  },
+  {
+    "key": "nova-lite-v1",
+    "name": "Nova Lite 1.0",
+    "org": "Amazon",
+    "openrouter": "amazon/nova-lite-v1",
+    "inPrice": 0.06,
+    "outPrice": 0.24,
+    "context": 300000,
+    "created": 1733437363,
+    "maxOut": 5120,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001999,
+      "8000": 0.002997
+    }
+  },
+  {
+    "key": "nova-micro-v1",
+    "name": "Nova Micro 1.0",
+    "org": "Amazon",
+    "openrouter": "amazon/nova-micro-v1",
+    "inPrice": 0.035,
+    "outPrice": 0.14,
+    "context": 128000,
+    "created": 1733437237,
+    "maxOut": 5120,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001583,
+      "8000": 0.002165
+    }
+  },
+  {
+    "key": "nova-pro-v1",
+    "name": "Nova Pro 1.0",
+    "org": "Amazon",
+    "openrouter": "amazon/nova-pro-v1",
+    "inPrice": 0.8,
+    "outPrice": 3.2,
+    "context": 300000,
+    "created": 1733436303,
+    "maxOut": 5120,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.014313,
+      "8000": 0.027625
+    }
+  },
+  {
+    "key": "claude-fable-5.2",
+    "name": "Claude Fable 5.2",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-fable-5.2",
+    "inPrice": 8,
+    "outPrice": 40,
+    "context": 1000000,
+    "created": 1794253781,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.167409,
+      "8000": 0.333809
+    }
+  },
+  {
+    "key": "claude-haiku-5.5",
+    "name": "Claude Haiku 5.5",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-haiku-5.5",
+    "inPrice": 0.1,
+    "outPrice": 0.5,
+    "context": 1000000,
+    "created": 1791397883,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003081,
+      "8000": 0.005161
+    }
+  },
+  {
+    "key": "claude-sonnet-5.5",
+    "name": "Claude Sonnet 5.5",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-sonnet-5.5",
+    "inPrice": 2,
+    "outPrice": 10,
+    "context": 1000000,
+    "created": 1790618686,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042603,
+      "8000": 0.084203
+    }
+  },
+  {
+    "key": "claude-opus-5.5",
+    "name": "Claude Opus 5.5",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-opus-5.5",
+    "inPrice": 4,
+    "outPrice": 20,
+    "context": 1000000,
+    "created": 1790094732,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.084205,
+      "8000": 0.167405
+    }
+  },
+  {
+    "key": "claude-fable-5.1",
+    "name": "Claude Fable 5.1",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-fable-5.1",
+    "inPrice": 10,
+    "outPrice": 50,
+    "context": 1000000,
+    "created": 1788285838,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.209011,
+      "8000": 0.417011
+    }
+  },
+  {
+    "key": "claude-opus-5",
+    "name": "Claude Opus 5",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-opus-5",
+    "inPrice": 5,
+    "outPrice": 25,
+    "context": 1000000,
+    "created": 1784912544,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.105006,
+      "8000": 0.209006
+    }
+  },
+  {
+    "key": "claude-sonnet-5",
+    "name": "Claude Sonnet 5",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-sonnet-5",
+    "inPrice": 2,
+    "outPrice": 10,
+    "context": 1000000,
+    "created": 1782843083,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042603,
+      "8000": 0.084203
+    }
+  },
+  {
+    "key": "claude-fable-5",
+    "name": "Claude Fable 5",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-fable-5",
+    "inPrice": 10,
+    "outPrice": 50,
+    "context": 1000000,
+    "created": 1781007515,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.209011,
+      "8000": 0.417011
+    }
+  },
+  {
+    "key": "claude-opus-4.8",
+    "name": "Claude Opus 4.8",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-opus-4.8",
+    "inPrice": 5,
+    "outPrice": 25,
+    "context": 1000000,
+    "created": 1779905091,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.105006,
+      "8000": 0.209006
+    }
+  },
+  {
+    "key": "claude-opus-4.7",
+    "name": "Claude Opus 4.7",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-opus-4.7",
+    "inPrice": 5,
+    "outPrice": 25,
+    "context": 1000000,
+    "created": 1776351100,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.105006,
+      "8000": 0.209006
+    }
+  },
+  {
+    "key": "claude-sonnet-4.6",
+    "name": "Claude Sonnet 4.6",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-sonnet-4.6",
+    "inPrice": 3,
+    "outPrice": 15,
+    "context": 1000000,
+    "created": 1771342990,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.063404,
+      "8000": 0.125804
+    }
+  },
+  {
+    "key": "claude-opus-4.6",
+    "name": "Claude Opus 4.6",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-opus-4.6",
+    "inPrice": 5,
+    "outPrice": 25,
+    "context": 1000000,
+    "created": 1770219050,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.105006,
+      "8000": 0.209006
+    }
+  },
+  {
+    "key": "claude-opus-4.5",
+    "name": "Claude Opus 4.5",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-opus-4.5",
+    "inPrice": 5,
+    "outPrice": 25,
+    "context": 200000,
+    "created": 1764010580,
+    "maxOut": 64000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.105006,
+      "8000": 0.209006
+    }
+  },
+  {
+    "key": "claude-haiku-4.5",
+    "name": "Claude Haiku 4.5",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-haiku-4.5",
+    "inPrice": 1,
+    "outPrice": 5,
+    "context": 200000,
+    "created": 1760547638,
+    "maxOut": 64000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.021802,
+      "8000": 0.042602
+    }
+  },
+  {
+    "key": "claude-sonnet-4.5",
+    "name": "Claude Sonnet 4.5",
+    "org": "Anthropic",
+    "openrouter": "anthropic/claude-sonnet-4.5",
+    "inPrice": 3,
+    "outPrice": 15,
+    "context": 1000000,
+    "created": 1759161676,
+    "maxOut": 64000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.063404,
+      "8000": 0.125804
+    }
+  },
+  {
+    "key": "ernie-light-dt-1.0-intl",
+    "name": "ERNIE-Light-DT-1.0",
+    "org": "Baidu",
+    "openrouter": "baidu/ernie-light-dt-1.0-intl",
+    "inPrice": 1.13,
+    "outPrice": 3.94,
+    "context": 1024000,
+    "created": 1794331260,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.017392,
+      "8000": 0.033782
+    }
+  },
+  {
+    "key": "seed-2-1-turbo",
+    "name": "Seed 2.1 Turbo",
+    "org": "ByteDance",
+    "openrouter": "bytedance-seed/seed-2-1-turbo",
+    "inPrice": 0.5,
+    "outPrice": 2.5,
+    "context": 262144,
+    "created": 1786552176,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.011401,
+      "8000": 0.021801
+    }
+  },
+  {
+    "key": "seed-2.0-lite",
+    "name": "Seed-2.0-Lite",
+    "org": "ByteDance",
+    "openrouter": "bytedance-seed/seed-2.0-lite",
+    "inPrice": 0.25,
+    "outPrice": 2,
+    "context": 262144,
+    "created": 1773157231,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.009321,
+      "8000": 0.017641
+    }
+  },
+  {
+    "key": "seed-2.0-mini",
+    "name": "Seed-2.0-Mini",
+    "org": "ByteDance",
+    "openrouter": "bytedance-seed/seed-2.0-mini",
+    "inPrice": 0.1,
+    "outPrice": 0.4,
+    "context": 262144,
+    "created": 1772131107,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002665,
+      "8000": 0.004329
+    }
+  },
+  {
+    "key": "command-a-plus",
+    "name": "Command A+",
+    "org": "Cohere",
+    "openrouter": "cohere/command-a-plus",
+    "inPrice": 0.3,
+    "outPrice": 1.5,
+    "context": 192000,
+    "created": 1790102896,
+    "maxOut": 64000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.007241,
+      "8000": 0.013481
+    }
+  },
+  {
+    "key": "command-a",
+    "name": "Command A",
+    "org": "Cohere",
+    "openrouter": "cohere/command-a",
+    "inPrice": 2.5,
+    "outPrice": 10,
+    "context": 256000,
+    "created": 1741894342,
+    "maxOut": 8192,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.042603,
+      "8000": 0.084203
+    }
+  },
+  {
+    "key": "command-r7b-12-2024",
+    "name": "Command R7B (12-2024)",
+    "org": "Cohere",
+    "openrouter": "cohere/command-r7b-12-2024",
+    "inPrice": 0.0375,
+    "outPrice": 0.15,
+    "context": 128000,
+    "created": 1734158152,
+    "maxOut": 4000,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001625,
+      "8000": 0.002249
+    }
+  },
+  {
+    "key": "deepseek-v4.1-flash-1017",
+    "name": "DeepSeek V4.1 Flash 1017",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-v4.1-flash-1017",
+    "inPrice": 0.02,
+    "outPrice": 0.2,
+    "context": 1048576,
+    "created": 1792225624,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001833,
+      "8000": 0.002665
+    }
+  },
+  {
+    "key": "deepseek-v4.1-flash",
+    "name": "DeepSeek V4.1 Flash",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-v4.1-flash",
+    "inPrice": 0.051,
+    "outPrice": 0.48,
+    "context": 1048576,
+    "created": 1789021285,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003359,
+      "8000": 0.005718
+    }
+  },
+  {
+    "key": "deepseek-v4-pro-0813",
+    "name": "DeepSeek V4 Pro 0813",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-v4-pro-0813",
+    "inPrice": 0.2475,
+    "outPrice": 4.4,
+    "context": 1048576,
+    "created": 1786549364,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.018889,
+      "8000": 0.036777
+    }
+  },
+  {
+    "key": "deepseek-v4-flash-0731",
+    "name": "DeepSeek V4 Flash 0731",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-v4-flash-0731",
+    "inPrice": 0.13,
+    "outPrice": 0.23,
+    "context": 1048576,
+    "created": 1785478908,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002124,
+      "8000": 0.003247
+    }
+  },
+  {
+    "key": "deepseek-v4-pro",
+    "name": "DeepSeek V4 Pro 0423",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-v4-pro",
+    "inPrice": 0.8882,
+    "outPrice": 1.5082,
+    "context": 1048576,
+    "created": 1777000679,
+    "maxOut": 393216,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.007276,
+      "8000": 0.01355
+    }
+  },
+  {
+    "key": "deepseek-v4-flash",
+    "name": "DeepSeek V4 Flash 0423",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-v4-flash",
+    "inPrice": 0.09,
+    "outPrice": 0.18,
+    "context": 1048576,
+    "created": 1777000666,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001708,
+      "8000": 0.002415
+    }
+  },
+  {
+    "key": "deepseek-v3.2",
+    "name": "DeepSeek V3.2",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-v3.2",
+    "inPrice": 0.26,
+    "outPrice": 0.38,
+    "context": 163840,
+    "created": 1764594642,
+    "maxOut": 147456,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002582,
+      "8000": 0.004162
+    }
+  },
+  {
+    "key": "deepseek-v3.1-terminus",
+    "name": "DeepSeek V3.1 Terminus",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-v3.1-terminus",
+    "inPrice": 0.27,
+    "outPrice": 1,
+    "context": 163840,
+    "created": 1758548275,
+    "maxOut": 147456,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005161,
+      "8000": 0.009321
+    }
+  },
+  {
+    "key": "deepseek-chat-v3.1",
+    "name": "DeepSeek V3.1",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-chat-v3.1",
+    "inPrice": 0.25,
+    "outPrice": 0.95,
+    "context": 163840,
+    "created": 1755779628,
+    "maxOut": 147456,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.004953,
+      "8000": 0.008905
+    }
+  },
+  {
+    "key": "deepseek-r1-0528",
+    "name": "R1 0528",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-r1-0528",
+    "inPrice": 0.5,
+    "outPrice": 2.15,
+    "context": 163840,
+    "created": 1748455170,
+    "maxOut": 147456,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.01007,
+      "8000": 0.019139
+    }
+  },
+  {
+    "key": "deepseek-chat-v3-0324",
+    "name": "DeepSeek V3 0324",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-chat-v3-0324",
+    "inPrice": 0.25,
+    "outPrice": 1,
+    "context": 163840,
+    "created": 1742824755,
+    "maxOut": 147456,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.005161,
+      "8000": 0.009321
+    }
+  },
+  {
+    "key": "deepseek-chat",
+    "name": "DeepSeek V3",
+    "org": "DeepSeek",
+    "openrouter": "deepseek/deepseek-chat",
+    "inPrice": 0.2574,
+    "outPrice": 1.0287,
+    "context": 163840,
+    "created": 1735241320,
+    "maxOut": 147456,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.00528,
+      "8000": 0.00956
+    }
+  },
+  {
+    "key": "gemini-4-neon",
+    "name": "Gemini 4 Neon",
+    "org": "Google",
+    "openrouter": "google/gemini-4-neon",
+    "inPrice": 3,
+    "outPrice": 15,
+    "context": 1048576,
+    "created": 1795006977,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.063404,
+      "8000": 0.125804
+    }
+  },
+  {
+    "key": "gemini-4-hydrogen",
+    "name": "Gemini 4 Hydrogen",
+    "org": "Google",
+    "openrouter": "google/gemini-4-hydrogen",
+    "inPrice": 1.5,
+    "outPrice": 7.5,
+    "context": 1048576,
+    "created": 1794506460,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.032202,
+      "8000": 0.063402
+    }
+  },
+  {
+    "key": "gemini-4-carbon",
+    "name": "Gemini 4 Carbon",
+    "org": "Google",
+    "openrouter": "google/gemini-4-carbon",
+    "inPrice": 4,
+    "outPrice": 20,
+    "context": 1048576,
+    "created": 1794326871,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.084205,
+      "8000": 0.167405
+    }
+  },
+  {
+    "key": "gemini-4-argon",
+    "name": "Gemini 4 Argon",
+    "org": "Google",
+    "openrouter": "google/gemini-4-argon",
+    "inPrice": 4,
+    "outPrice": 20,
+    "context": 1048576,
+    "created": 1791907477,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.084205,
+      "8000": 0.167405
+    }
+  },
+  {
+    "key": "gemini-3.8-flash",
+    "name": "Gemini 3.8 Flash",
+    "org": "Google",
+    "openrouter": "google/gemini-3.8-flash",
+    "inPrice": 0.825,
+    "outPrice": 4.125,
+    "context": 1048576,
+    "created": 1788362056,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.018161,
+      "8000": 0.035321
+    }
+  },
+  {
+    "key": "gemini-3.7-flash",
+    "name": "Gemini 3.7 Flash",
+    "org": "Google",
+    "openrouter": "google/gemini-3.7-flash",
+    "inPrice": 0.75,
+    "outPrice": 3.75,
+    "context": 1048576,
+    "created": 1786640581,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.016601,
+      "8000": 0.032201
+    }
+  },
+  {
+    "key": "gemini-3.6-flash",
+    "name": "Gemini 3.6 Flash",
+    "org": "Google",
+    "openrouter": "google/gemini-3.6-flash",
+    "inPrice": 0.75,
+    "outPrice": 3.75,
+    "context": 1048576,
+    "created": 1784646733,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.016601,
+      "8000": 0.032201
+    }
+  },
+  {
+    "key": "gemini-3.5-flash-lite",
+    "name": "Gemini 3.5 Flash Lite",
+    "org": "Google",
+    "openrouter": "google/gemini-3.5-flash-lite",
+    "inPrice": 0.3,
+    "outPrice": 2.5,
+    "context": 1048576,
+    "created": 1784646726,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.011401,
+      "8000": 0.021801
+    }
+  },
+  {
+    "key": "gemini-3.5-flash",
+    "name": "Gemini 3.5 Flash",
+    "org": "Google",
+    "openrouter": "google/gemini-3.5-flash",
+    "inPrice": 1.5,
+    "outPrice": 9,
+    "context": 1048576,
+    "created": 1779193800,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.038442,
+      "8000": 0.075882
+    }
+  },
+  {
+    "key": "gemini-3.1-flash-lite",
+    "name": "Gemini 3.1 Flash Lite",
+    "org": "Google",
+    "openrouter": "google/gemini-3.1-flash-lite",
+    "inPrice": 0.25,
+    "outPrice": 1.5,
+    "context": 1048576,
+    "created": 1778168828,
+    "maxOut": 65536,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.007241,
+      "8000": 0.013481
+    }
+  },
+  {
+    "key": "gemma-4-26b-a4b-it",
+    "name": "Gemma 4 26B A4B ",
+    "org": "Google",
+    "openrouter": "google/gemma-4-26b-a4b-it",
+    "inPrice": 0.0765,
+    "outPrice": 0.255,
+    "context": 262144,
+    "created": 1775227989,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002249,
+      "8000": 0.003497
+    }
+  },
+  {
+    "key": "gemma-4-31b-it",
+    "name": "Gemma 4 31B",
+    "org": "Google",
+    "openrouter": "google/gemma-4-31b-it",
+    "inPrice": 0.2,
+    "outPrice": 0.4,
+    "context": 262144,
+    "created": 1775148486,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002665,
+      "8000": 0.004329
+    }
+  },
+  {
+    "key": "gemini-2.5-flash-lite",
+    "name": "Gemini 2.5 Flash Lite",
+    "org": "Google",
+    "openrouter": "google/gemini-2.5-flash-lite",
+    "inPrice": 0.1,
+    "outPrice": 0.4,
+    "context": 1048576,
+    "created": 1753200276,
+    "maxOut": 65535,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002665,
+      "8000": 0.004329
+    }
+  },
+  {
+    "key": "gemma-3-4b-it",
+    "name": "Gemma 3 4B",
+    "org": "Google",
+    "openrouter": "google/gemma-3-4b-it",
+    "inPrice": 0.05,
+    "outPrice": 0.1,
+    "context": 131072,
+    "created": 1741905510,
+    "maxOut": 117964,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001417,
+      "8000": 0.001833
+    }
+  },
+  {
+    "key": "gemma-3-12b-it",
+    "name": "Gemma 3 12B",
+    "org": "Google",
+    "openrouter": "google/gemma-3-12b-it",
+    "inPrice": 0.05,
+    "outPrice": 0.15,
+    "context": 131072,
+    "created": 1741902625,
+    "maxOut": 117964,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001625,
+      "8000": 0.002249
+    }
+  },
+  {
+    "key": "gemma-3-27b-it",
+    "name": "Gemma 3 27B",
+    "org": "Google",
+    "openrouter": "google/gemma-3-27b-it",
+    "inPrice": 0.08,
+    "outPrice": 0.45,
+    "context": 131072,
+    "created": 1741756359,
+    "maxOut": 117964,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.002873,
+      "8000": 0.004745
+    }
+  },
+  {
+    "key": "granite-4.2-8b",
+    "name": "Granite 4.2 8B",
+    "org": "IBM",
+    "openrouter": "ibm-granite/granite-4.2-8b",
+    "inPrice": 0.06,
+    "outPrice": 0.15,
+    "context": 131072,
+    "created": 1788206780,
+    "maxOut": 117964,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001625,
+      "8000": 0.002249
+    }
+  },
+  {
+    "key": "lingsante-3.1-air-vl",
+    "name": "LingSante 3.1 Air VL",
+    "org": "inclusionAI",
+    "openrouter": "inclusionai/lingsante-3.1-air-vl",
+    "inPrice": 0.06,
+    "outPrice": 0.18,
+    "context": 131072,
+    "created": 1795705284,
+    "maxOut": 32768,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001749,
+      "8000": 0.002498
+    }
+  },
+  {
+    "key": "ling-3.2-air",
+    "name": "Ling 3.2 Air",
+    "org": "inclusionAI",
+    "openrouter": "inclusionai/ling-3.2-air",
+    "inPrice": 0.5,
+    "outPrice": 1,
+    "context": 262144,
+    "created": 1795589560,
+    "maxOut": 32768,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005161,
+      "8000": 0.009321
+    }
+  },
+  {
+    "key": "ling-3.1-flash",
+    "name": "Ling 3.1 Flash",
+    "org": "inclusionAI",
+    "openrouter": "inclusionai/ling-3.1-flash",
+    "inPrice": 0.075,
+    "outPrice": 0.225,
+    "context": 1048576,
+    "created": 1790950024,
+    "maxOut": 262144,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001937,
+      "8000": 0.002873
+    }
+  },
+  {
+    "key": "ling-3.0-flash-vl",
+    "name": "Ling 3.0 Flash VL",
+    "org": "inclusionAI",
+    "openrouter": "inclusionai/ling-3.0-flash-vl",
+    "inPrice": 0.06,
+    "outPrice": 0.18,
+    "context": 131072,
+    "created": 1789056114,
+    "maxOut": 32768,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001749,
+      "8000": 0.002498
+    }
+  },
+  {
+    "key": "ling-3.0-flash",
+    "name": "Ling 3.0 Flash",
+    "org": "inclusionAI",
+    "openrouter": "inclusionai/ling-3.0-flash",
+    "inPrice": 0.021,
+    "outPrice": 0.063,
+    "context": 262144,
+    "created": 1784818580,
+    "maxOut": 32768,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001263,
+      "8000": 0.001525
+    }
+  },
+  {
+    "key": "lfm-3-1.7b",
+    "name": "LFM3-1.7B",
+    "org": "Liquid AI",
+    "openrouter": "liquid/lfm-3-1.7b",
+    "inPrice": 0.08,
+    "outPrice": 0.2,
+    "context": 262144,
+    "created": 1794009477,
+    "maxOut": 8192,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001833,
+      "8000": 0.002665
+    }
+  },
+  {
+    "key": "lfm-2.5-24b-a2b",
+    "name": "LFM2.5-24B-A2B",
+    "org": "Liquid AI",
+    "openrouter": "liquid/lfm-2.5-24b-a2b",
+    "inPrice": 0.05,
+    "outPrice": 0.7,
+    "context": 128000,
+    "created": 1791912025,
+    "maxOut": 8192,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003913,
+      "8000": 0.006825
+    }
+  },
+  {
+    "key": "muse-ember",
+    "name": "Muse Ember",
+    "org": "Meta",
+    "openrouter": "meta/muse-ember",
+    "inPrice": 0.1,
+    "outPrice": 0.5,
+    "context": 1048576,
+    "created": 1794247648,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003081,
+      "8000": 0.005161
+    }
+  },
+  {
+    "key": "muse-spark-open",
+    "name": "Muse Spark Open",
+    "org": "Meta",
+    "openrouter": "meta/muse-spark-open",
+    "inPrice": 1.25,
+    "outPrice": 4.25,
+    "context": 1048576,
+    "created": 1792087069,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.018682,
+      "8000": 0.036362
+    }
+  },
+  {
+    "key": "muse-wonder",
+    "name": "Muse Wonder",
+    "org": "Meta",
+    "openrouter": "meta/muse-wonder",
+    "inPrice": 4,
+    "outPrice": 20,
+    "context": 1048576,
+    "created": 1791807945,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.084205,
+      "8000": 0.167405
+    }
+  },
+  {
+    "key": "muse-spark-1.3",
+    "name": "Muse Spark 1.3",
+    "org": "Meta",
+    "openrouter": "meta/muse-spark-1.3",
+    "inPrice": 1.25,
+    "outPrice": 4.25,
+    "context": 1048576,
+    "created": 1788378359,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.018682,
+      "8000": 0.036362
+    }
+  },
+  {
+    "key": "muse-glimmer-30b",
+    "name": "Muse Glimmer 30B",
+    "org": "Meta",
+    "openrouter": "meta/muse-glimmer-30b",
+    "inPrice": 0.25,
+    "outPrice": 1.1,
+    "context": 131072,
+    "created": 1786302394,
+    "maxOut": 117964,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005577,
+      "8000": 0.010153
+    }
+  },
+  {
+    "key": "muse-spark-1.2",
+    "name": "Muse Spark 1.2",
+    "org": "Meta",
+    "openrouter": "meta/muse-spark-1.2",
+    "inPrice": 1.25,
+    "outPrice": 4.25,
+    "context": 1048576,
+    "created": 1785959287,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.018682,
+      "8000": 0.036362
+    }
+  },
+  {
+    "key": "muse-spark-1.1",
+    "name": "Muse Spark 1.1",
+    "org": "Meta",
+    "openrouter": "meta/muse-spark-1.1",
+    "inPrice": 1.25,
+    "outPrice": 4.25,
+    "context": 1048576,
+    "created": 1784215741,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.018682,
+      "8000": 0.036362
+    }
+  },
+  {
+    "key": "llama-guard-4-12b",
+    "name": "Llama Guard 4 12B",
+    "org": "Meta",
+    "openrouter": "meta-llama/llama-guard-4-12b",
+    "inPrice": 0.18,
+    "outPrice": 0.18,
+    "context": 163840,
+    "created": 1745975193,
+    "maxOut": 147456,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001749,
+      "8000": 0.002498
+    }
+  },
+  {
+    "key": "llama-4-maverick",
+    "name": "Llama 4 Maverick",
+    "org": "Meta",
+    "openrouter": "meta-llama/llama-4-maverick",
+    "inPrice": 0.35,
+    "outPrice": 1,
+    "context": 524288,
+    "created": 1743881822,
+    "maxOut": 32768,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.005161,
+      "8000": 0.009321
+    }
+  },
+  {
+    "key": "llama-4-scout",
+    "name": "Llama 4 Scout",
+    "org": "Meta",
+    "openrouter": "meta-llama/llama-4-scout",
+    "inPrice": 0.1,
+    "outPrice": 0.3,
+    "context": 1310720,
+    "created": 1743881519,
+    "maxOut": 294912,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.002249,
+      "8000": 0.003497
+    }
+  },
+  {
+    "key": "llama-3.3-70b-instruct",
+    "name": "Llama 3.3 70B Instruct",
+    "org": "Meta",
+    "openrouter": "meta-llama/llama-3.3-70b-instruct",
+    "inPrice": 0.59,
+    "outPrice": 0.79,
+    "context": 131072,
+    "created": 1733506137,
+    "maxOut": 128000,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.004288,
+      "8000": 0.007574
+    }
+  },
+  {
+    "key": "minimax-m3.1-flash",
+    "name": "MiniMax M3.1 Flash",
+    "org": "MiniMax",
+    "openrouter": "minimax/minimax-m3.1-flash",
+    "inPrice": 0.15,
+    "outPrice": 0.6,
+    "context": 1048576,
+    "created": 1792379569,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003497,
+      "8000": 0.005993
+    }
+  },
+  {
+    "key": "minimax-m3",
+    "name": "MiniMax M3",
+    "org": "MiniMax",
+    "openrouter": "minimax/minimax-m3",
+    "inPrice": 0.3,
+    "outPrice": 1.2,
+    "context": 1048576,
+    "created": 1780245374,
+    "maxOut": 524288,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005993,
+      "8000": 0.010985
+    }
+  },
+  {
+    "key": "minimax-m2.7",
+    "name": "MiniMax M2.7",
+    "org": "MiniMax",
+    "openrouter": "minimax/minimax-m2.7",
+    "inPrice": 0.6,
+    "outPrice": 1.8,
+    "context": 196608,
+    "created": 1773836697,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.008489,
+      "8000": 0.015977
+    }
+  },
+  {
+    "key": "minimax-m2.5",
+    "name": "MiniMax M2.5",
+    "org": "MiniMax",
+    "openrouter": "minimax/minimax-m2.5",
+    "inPrice": 0.3,
+    "outPrice": 1.2,
+    "context": 65536,
+    "created": 1770908502,
+    "maxOut": 58982,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005993,
+      "8000": 0.010985
+    }
+  },
+  {
+    "key": "pixtral-large-2502",
+    "name": "Pixtral Large 2502",
+    "org": "Mistral",
+    "openrouter": "mistralai/pixtral-large-2502",
+    "inPrice": 2,
+    "outPrice": 6,
+    "context": 128000,
+    "created": 1795135865,
+    "maxOut": 102400,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.025963,
+      "8000": 0.050923
+    }
+  },
+  {
+    "key": "mistral-large-4-0",
+    "name": "Mistral Large 4",
+    "org": "Mistral",
+    "openrouter": "mistralai/mistral-large-4-0",
+    "inPrice": 0.7,
+    "outPrice": 2.1,
+    "context": 1048576,
+    "created": 1791294122,
+    "maxOut": 262144,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.009737,
+      "8000": 0.018473
+    }
+  },
+  {
+    "key": "mistral-small-2603",
+    "name": "Mistral Small 4",
+    "org": "Mistral",
+    "openrouter": "mistralai/mistral-small-2603",
+    "inPrice": 0.15,
+    "outPrice": 0.6,
+    "context": 262144,
+    "created": 1773695685,
+    "maxOut": 209715,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003497,
+      "8000": 0.005993
+    }
+  },
+  {
+    "key": "devstral-2512",
+    "name": "Devstral 2 2512",
+    "org": "Mistral",
+    "openrouter": "mistralai/devstral-2512",
+    "inPrice": 0.4,
+    "outPrice": 2,
+    "context": 262144,
+    "created": 1765285419,
+    "maxOut": 209715,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.009321,
+      "8000": 0.017641
+    }
+  },
+  {
+    "key": "ministral-14b-2512",
+    "name": "Ministral 3 14B 2512",
+    "org": "Mistral",
+    "openrouter": "mistralai/ministral-14b-2512",
+    "inPrice": 0.2,
+    "outPrice": 0.2,
+    "context": 262144,
+    "created": 1764681735,
+    "maxOut": 209715,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001833,
+      "8000": 0.002665
+    }
+  },
+  {
+    "key": "ministral-8b-2512",
+    "name": "Ministral 3 8B 2512",
+    "org": "Mistral",
+    "openrouter": "mistralai/ministral-8b-2512",
+    "inPrice": 0.15,
+    "outPrice": 0.15,
+    "context": 262144,
+    "created": 1764681654,
+    "maxOut": 209715,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001625,
+      "8000": 0.002249
+    }
+  },
+  {
+    "key": "ministral-3b-2512",
+    "name": "Ministral 3 3B 2512",
+    "org": "Mistral",
+    "openrouter": "mistralai/ministral-3b-2512",
+    "inPrice": 0.1,
+    "outPrice": 0.1,
+    "context": 131072,
+    "created": 1764681560,
+    "maxOut": 104857,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001417,
+      "8000": 0.001833
+    }
+  },
+  {
+    "key": "mistral-large-2512",
+    "name": "Mistral Large 3 2512",
+    "org": "Mistral",
+    "openrouter": "mistralai/mistral-large-2512",
+    "inPrice": 0.5,
+    "outPrice": 1.5,
+    "context": 262144,
+    "created": 1764624472,
+    "maxOut": 209715,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.007241,
+      "8000": 0.013481
+    }
+  },
+  {
+    "key": "voxtral-small-24b-2507",
+    "name": "Voxtral Small 24B 2507",
+    "org": "Mistral",
+    "openrouter": "mistralai/voxtral-small-24b-2507",
+    "inPrice": 0.1,
+    "outPrice": 0.3,
+    "context": 32768,
+    "created": 1761835144,
+    "maxOut": 26214,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.002249,
+      "8000": 0.003497
+    }
+  },
+  {
+    "key": "codestral-2508",
+    "name": "Codestral 2508",
+    "org": "Mistral",
+    "openrouter": "mistralai/codestral-2508",
+    "inPrice": 0.3,
+    "outPrice": 0.9,
+    "context": 256000,
+    "created": 1754079630,
+    "maxOut": 204800,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.004745,
+      "8000": 0.008489
+    }
+  },
+  {
+    "key": "mistral-small-3.2-24b-instruct",
+    "name": "Mistral Small 3.2 24B",
+    "org": "Mistral",
+    "openrouter": "mistralai/mistral-small-3.2-24b-instruct",
+    "inPrice": 0.075,
+    "outPrice": 0.2,
+    "context": 256000,
+    "created": 1750443016,
+    "maxOut": 102400,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001833,
+      "8000": 0.002665
+    }
+  },
+  {
+    "key": "mistral-small-3.1-24b-instruct",
+    "name": "Mistral Small 3.1 24B",
+    "org": "Mistral",
+    "openrouter": "mistralai/mistral-small-3.1-24b-instruct",
+    "inPrice": 0.351,
+    "outPrice": 0.555,
+    "context": 128000,
+    "created": 1742238937,
+    "maxOut": 102400,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.00331,
+      "8000": 0.005618
+    }
+  },
+  {
+    "key": "mistral-saba",
+    "name": "Saba",
+    "org": "Mistral",
+    "openrouter": "mistralai/mistral-saba",
+    "inPrice": 0.2,
+    "outPrice": 0.6,
+    "context": 32768,
+    "created": 1739803239,
+    "maxOut": 26214,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.003497,
+      "8000": 0.005993
+    }
+  },
+  {
+    "key": "mistral-small-24b-instruct-2501",
+    "name": "Mistral Small 3",
+    "org": "Mistral",
+    "openrouter": "mistralai/mistral-small-24b-instruct-2501",
+    "inPrice": 0.05,
+    "outPrice": 0.08,
+    "context": 32768,
+    "created": 1738255409,
+    "maxOut": 26214,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.001333,
+      "8000": 0.001666
+    }
+  },
+  {
+    "key": "kimi-k3.1-pro",
+    "name": "Kimi K3.1 Pro",
+    "org": "Moonshot",
+    "openrouter": "moonshotai/kimi-k3.1-pro",
+    "inPrice": 0.253,
+    "outPrice": 8.8,
+    "context": 1048576,
+    "created": 1792778188,
+    "maxOut": 1048575,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.037609,
+      "8000": 0.074217
+    }
+  },
+  {
+    "key": "kimi-k3",
+    "name": "Kimi K3",
+    "org": "Moonshot",
+    "openrouter": "moonshotai/kimi-k3",
+    "inPrice": 0.192,
+    "outPrice": 16,
+    "context": 1048576,
+    "created": 1784215858,
+    "maxOut": 1048575,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.067561,
+      "8000": 0.134121
+    }
+  },
+  {
+    "key": "kimi-k2.7-code",
+    "name": "Kimi K2.7 Code",
+    "org": "Moonshot",
+    "openrouter": "moonshotai/kimi-k2.7-code",
+    "inPrice": 0.63,
+    "outPrice": 3.5,
+    "context": 262144,
+    "created": 1781266361,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.015561,
+      "8000": 0.030121
+    }
+  },
+  {
+    "key": "kimi-k2.6",
+    "name": "Kimi K2.6",
+    "org": "Moonshot",
+    "openrouter": "moonshotai/kimi-k2.6",
+    "inPrice": 0.65,
+    "outPrice": 3.41,
+    "context": 262144,
+    "created": 1776699402,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.015187,
+      "8000": 0.029372
+    }
+  },
+  {
+    "key": "kimi-k2.5",
+    "name": "Kimi K2.5",
+    "org": "Moonshot",
+    "openrouter": "moonshotai/kimi-k2.5",
+    "inPrice": 0.5,
+    "outPrice": 2.5,
+    "context": 262144,
+    "created": 1769487076,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.013481,
+      "8000": 0.025961
+    }
+  },
+  {
+    "key": "hermes-4-405b",
+    "name": "Hermes 4 405B",
+    "org": "Nous Research",
+    "openrouter": "nousresearch/hermes-4-405b",
+    "inPrice": 1,
+    "outPrice": 3,
+    "context": 131072,
+    "created": 1756235463,
+    "maxOut": 117964,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.013482,
+      "8000": 0.025962
+    }
+  },
+  {
+    "key": "nemotron-3.5-super-vl",
+    "name": "Nemotron 3.5 Super VL",
+    "org": "NVIDIA",
+    "openrouter": "nvidia/nemotron-3.5-super-vl",
+    "inPrice": 0.15,
+    "outPrice": 0.47,
+    "context": 1048576,
+    "created": 1792076662,
+    "maxOut": 1048575,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002956,
+      "8000": 0.004911
+    }
+  },
+  {
+    "key": "nemotron-3.5-lightning",
+    "name": "Nemotron 3.5 Lightning",
+    "org": "NVIDIA",
+    "openrouter": "nvidia/nemotron-3.5-lightning",
+    "inPrice": 0.05,
+    "outPrice": 0.16,
+    "context": 1048576,
+    "created": 1786452751,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001666,
+      "8000": 0.002332
+    }
+  },
+  {
+    "key": "nemotron-3-ultra-550b-a55b",
+    "name": "Nemotron 3 Ultra",
+    "org": "NVIDIA",
+    "openrouter": "nvidia/nemotron-3-ultra-550b-a55b",
+    "inPrice": 0.5,
+    "outPrice": 2.15,
+    "context": 262144,
+    "created": 1780551208,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.009945,
+      "8000": 0.018889
+    }
+  },
+  {
+    "key": "nemotron-3-super-120b-a12b",
+    "name": "Nemotron 3 Super",
+    "org": "NVIDIA",
+    "openrouter": "nvidia/nemotron-3-super-120b-a12b",
+    "inPrice": 0.075,
+    "outPrice": 0.4,
+    "context": 262144,
+    "created": 1773245239,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002665,
+      "8000": 0.004329
+    }
+  },
+  {
+    "key": "nemotron-3-nano-30b-a3b",
+    "name": "Nemotron 3 Nano 30B A3B",
+    "org": "NVIDIA",
+    "openrouter": "nvidia/nemotron-3-nano-30b-a3b",
+    "inPrice": 0.06,
+    "outPrice": 0.24,
+    "context": 262144,
+    "created": 1765731275,
+    "maxOut": 235929,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001999,
+      "8000": 0.002997
+    }
+  },
+  {
+    "key": "gpt-6.2-astra-pro",
+    "name": "GPT-6.2 Astra Pro",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6.2-astra-pro",
+    "inPrice": 8,
+    "outPrice": 40,
+    "context": 1050000,
+    "created": 1794938432,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.167409,
+      "8000": 0.333809
+    }
+  },
+  {
+    "key": "gpt-6.2-astra",
+    "name": "GPT-6.2 Astra",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6.2-astra",
+    "inPrice": 8,
+    "outPrice": 40,
+    "context": 1050000,
+    "created": 1794938423,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.167409,
+      "8000": 0.333809
+    }
+  },
+  {
+    "key": "gpt-6.2-sol-pro",
+    "name": "GPT-6.2 Sol Pro",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6.2-sol-pro",
+    "inPrice": 2,
+    "outPrice": 10,
+    "context": 1050000,
+    "created": 1794938409,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042603,
+      "8000": 0.084203
+    }
+  },
+  {
+    "key": "gpt-6.2-sol",
+    "name": "GPT-6.2 Sol",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6.2-sol",
+    "inPrice": 2,
+    "outPrice": 10,
+    "context": 1050000,
+    "created": 1794938371,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042603,
+      "8000": 0.084203
+    }
+  },
+  {
+    "key": "gpt-6.1-terra-pro",
+    "name": "GPT-6.1 Terra Pro",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6.1-terra-pro",
+    "inPrice": 1,
+    "outPrice": 5,
+    "context": 1050000,
+    "created": 1793038556,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.021802,
+      "8000": 0.042602
+    }
+  },
+  {
+    "key": "gpt-6.1-terra",
+    "name": "GPT-6.1 Terra",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6.1-terra",
+    "inPrice": 1,
+    "outPrice": 5,
+    "context": 1050000,
+    "created": 1793038409,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.021802,
+      "8000": 0.042602
+    }
+  },
+  {
+    "key": "gpt-6.1-sol-pro",
+    "name": "GPT-6.1 Sol Pro",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6.1-sol-pro",
+    "inPrice": 2,
+    "outPrice": 10,
+    "context": 1050000,
+    "created": 1790702886,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042603,
+      "8000": 0.084203
+    }
+  },
+  {
+    "key": "gpt-6.1-sol",
+    "name": "GPT-6.1 Sol",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6.1-sol",
+    "inPrice": 2,
+    "outPrice": 10,
+    "context": 1050000,
+    "created": 1790702882,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042603,
+      "8000": 0.084203
+    }
+  },
+  {
+    "key": "gpt-6-luna-pro",
+    "name": "GPT-6 Luna Pro",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6-luna-pro",
+    "inPrice": 0.1,
+    "outPrice": 0.5,
+    "context": 1050000,
+    "created": 1790100791,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003081,
+      "8000": 0.005161
+    }
+  },
+  {
+    "key": "gpt-6-luna",
+    "name": "GPT-6 Luna",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6-luna",
+    "inPrice": 0.1,
+    "outPrice": 0.5,
+    "context": 1050000,
+    "created": 1790100786,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003081,
+      "8000": 0.005161
+    }
+  },
+  {
+    "key": "gpt-6-sol-pro",
+    "name": "GPT-6 Sol Pro",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6-sol-pro",
+    "inPrice": 2,
+    "outPrice": 10,
+    "context": 1050000,
+    "created": 1790100781,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042603,
+      "8000": 0.084203
+    }
+  },
+  {
+    "key": "gpt-6-sol",
+    "name": "GPT-6 Sol",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6-sol",
+    "inPrice": 2,
+    "outPrice": 10,
+    "context": 1050000,
+    "created": 1790100775,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042603,
+      "8000": 0.084203
+    }
+  },
+  {
+    "key": "gpt-6-astra",
+    "name": "GPT-6 Astra",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6-astra",
+    "inPrice": 10,
+    "outPrice": 50,
+    "context": 1050000,
+    "created": 1788552838,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.209011,
+      "8000": 0.417011
+    }
+  },
+  {
+    "key": "gpt-6-astra-pro",
+    "name": "GPT-6 Astra Pro",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-6-astra-pro",
+    "inPrice": 10,
+    "outPrice": 50,
+    "context": 1050000,
+    "created": 1788552835,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.209011,
+      "8000": 0.417011
+    }
+  },
+  {
+    "key": "gpt-5.6-luna-pro",
+    "name": "GPT-5.6 Luna Pro",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.6-luna-pro",
+    "inPrice": 0.2,
+    "outPrice": 1.2,
+    "context": 1050000,
+    "created": 1783590867,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005993,
+      "8000": 0.010985
+    }
+  },
+  {
+    "key": "gpt-5.6-luna",
+    "name": "GPT-5.6 Luna",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.6-luna",
+    "inPrice": 0.2,
+    "outPrice": 1.2,
+    "context": 1050000,
+    "created": 1783590864,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005993,
+      "8000": 0.010985
+    }
+  },
+  {
+    "key": "gpt-5.6-terra-pro",
+    "name": "GPT-5.6 Terra Pro",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.6-terra-pro",
+    "inPrice": 2,
+    "outPrice": 12,
+    "context": 1050000,
+    "created": 1783590861,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.050923,
+      "8000": 0.100843
+    }
+  },
+  {
+    "key": "gpt-5.6-terra",
+    "name": "GPT-5.6 Terra",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.6-terra",
+    "inPrice": 2,
+    "outPrice": 12,
+    "context": 1050000,
+    "created": 1783590857,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.050923,
+      "8000": 0.100843
+    }
+  },
+  {
+    "key": "gpt-5.6-sol-pro",
+    "name": "GPT-5.6 Sol Pro",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.6-sol-pro",
+    "inPrice": 5,
+    "outPrice": 30,
+    "context": 1050000,
+    "created": 1783590854,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.125806,
+      "8000": 0.250606
+    }
+  },
+  {
+    "key": "gpt-5.6-sol",
+    "name": "GPT-5.6 Sol",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.6-sol",
+    "inPrice": 5,
+    "outPrice": 30,
+    "context": 1050000,
+    "created": 1783590850,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.125806,
+      "8000": 0.250606
+    }
+  },
+  {
+    "key": "gpt-5.5",
+    "name": "GPT-5.5",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.5",
+    "inPrice": 5,
+    "outPrice": 30,
+    "context": 1050000,
+    "created": 1777051893,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.125806,
+      "8000": 0.250606
+    }
+  },
+  {
+    "key": "gpt-5.4-nano",
+    "name": "GPT-5.4 Nano",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.4-nano",
+    "inPrice": 0.2,
+    "outPrice": 1.25,
+    "context": 400000,
+    "created": 1773748187,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.006201,
+      "8000": 0.011401
+    }
+  },
+  {
+    "key": "gpt-5.4-mini",
+    "name": "GPT-5.4 Mini",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.4-mini",
+    "inPrice": 0.75,
+    "outPrice": 4.5,
+    "context": 400000,
+    "created": 1773748178,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.019721,
+      "8000": 0.038441
+    }
+  },
+  {
+    "key": "gpt-5.4",
+    "name": "GPT-5.4",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.4",
+    "inPrice": 2.5,
+    "outPrice": 15,
+    "context": 1050000,
+    "created": 1772734352,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.063403,
+      "8000": 0.125803
+    }
+  },
+  {
+    "key": "gpt-5.3-codex",
+    "name": "GPT-5.3-Codex",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.3-codex",
+    "inPrice": 1.75,
+    "outPrice": 14,
+    "context": 400000,
+    "created": 1771959164,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.059242,
+      "8000": 0.117482
+    }
+  },
+  {
+    "key": "gpt-5.2-codex",
+    "name": "GPT-5.2-Codex",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.2-codex",
+    "inPrice": 1.75,
+    "outPrice": 14,
+    "context": 400000,
+    "created": 1768409315,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.059242,
+      "8000": 0.117482
+    }
+  },
+  {
+    "key": "gpt-5.2",
+    "name": "GPT-5.2",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.2",
+    "inPrice": 1.75,
+    "outPrice": 14,
+    "context": 400000,
+    "created": 1765389775,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.059242,
+      "8000": 0.117482
+    }
+  },
+  {
+    "key": "gpt-5.1-codex-max",
+    "name": "GPT-5.1-Codex-Max",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.1-codex-max",
+    "inPrice": 1.25,
+    "outPrice": 10,
+    "context": 400000,
+    "created": 1764878934,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042602,
+      "8000": 0.084202
+    }
+  },
+  {
+    "key": "gpt-5.1",
+    "name": "GPT-5.1",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.1",
+    "inPrice": 1.25,
+    "outPrice": 10,
+    "context": 400000,
+    "created": 1763060305,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042602,
+      "8000": 0.084202
+    }
+  },
+  {
+    "key": "gpt-5.1-codex",
+    "name": "GPT-5.1-Codex",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.1-codex",
+    "inPrice": 1.25,
+    "outPrice": 10,
+    "context": 400000,
+    "created": 1763060298,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.042602,
+      "8000": 0.084202
+    }
+  },
+  {
+    "key": "gpt-5.1-codex-mini",
+    "name": "GPT-5.1-Codex-Mini",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-5.1-codex-mini",
+    "inPrice": 0.25,
+    "outPrice": 2,
+    "context": 400000,
+    "created": 1763057820,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.009321,
+      "8000": 0.017641
+    }
+  },
+  {
+    "key": "gpt-oss-safeguard-20b",
+    "name": "gpt-oss-safeguard-20b",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-oss-safeguard-20b",
+    "inPrice": 0.17,
+    "outPrice": 0.36,
+    "context": 131072,
+    "created": 1761752836,
+    "maxOut": 117964,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002498,
+      "8000": 0.003996
+    }
+  },
+  {
+    "key": "gpt-oss-120b",
+    "name": "gpt-oss-120b",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-oss-120b",
+    "inPrice": 0.03,
+    "outPrice": 0.187,
+    "context": 131072,
+    "created": 1754414231,
+    "maxOut": 117964,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001778,
+      "8000": 0.002556
+    }
+  },
+  {
+    "key": "gpt-oss-20b",
+    "name": "gpt-oss-20b",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-oss-20b",
+    "inPrice": 0.17,
+    "outPrice": 0.36,
+    "context": 131072,
+    "created": 1754414229,
+    "maxOut": 117964,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002498,
+      "8000": 0.003996
+    }
+  },
+  {
+    "key": "gpt-4.1",
+    "name": "GPT-4.1",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-4.1",
+    "inPrice": 2,
+    "outPrice": 8,
+    "context": 1047576,
+    "created": 1744651385,
+    "maxOut": 942818,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.034283,
+      "8000": 0.067563
+    }
+  },
+  {
+    "key": "gpt-4.1-mini",
+    "name": "GPT-4.1 Mini",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-4.1-mini",
+    "inPrice": 0.4,
+    "outPrice": 1.6,
+    "context": 1047576,
+    "created": 1744651381,
+    "maxOut": 942818,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.007657,
+      "8000": 0.014313
+    }
+  },
+  {
+    "key": "gpt-4.1-nano",
+    "name": "GPT-4.1 Nano",
+    "org": "OpenAI",
+    "openrouter": "openai/gpt-4.1-nano",
+    "inPrice": 0.1,
+    "outPrice": 0.4,
+    "context": 1047576,
+    "created": 1744651369,
+    "maxOut": 942818,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.002665,
+      "8000": 0.004329
+    }
+  },
+  {
+    "key": "beam-1.0-501b-a23b",
+    "name": "Beam 1.0 501B A23B",
+    "org": "Reflection",
+    "openrouter": "reflection/beam-1.0-501b-a23b",
+    "inPrice": 0.25,
+    "outPrice": 1,
+    "context": 1048576,
+    "created": 1792160499,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005161,
+      "8000": 0.009321
+    }
+  },
+  {
+    "key": "step-5",
+    "name": "Step 5",
+    "org": "StepFun",
+    "openrouter": "stepfun/step-5",
+    "inPrice": 1,
+    "outPrice": 2.7,
+    "context": 1000000,
+    "created": 1796019325,
+    "maxOut": 64000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.012234,
+      "8000": 0.023466
+    }
+  },
+  {
+    "key": "step-3.7-flash",
+    "name": "Step 3.7 Flash",
+    "org": "StepFun",
+    "openrouter": "stepfun/step-3.7-flash",
+    "inPrice": 0.2,
+    "outPrice": 1.15,
+    "context": 256000,
+    "created": 1779985069,
+    "maxOut": 230400,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005785,
+      "8000": 0.010569
+    }
+  },
+  {
+    "key": "hy4-flash",
+    "name": "Hy4 flash",
+    "org": "Tencent",
+    "openrouter": "tencent/hy4-flash",
+    "inPrice": 0.07,
+    "outPrice": 0.281,
+    "context": 1048576,
+    "created": 1794838706,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.00217,
+      "8000": 0.003338
+    }
+  },
+  {
+    "key": "hy4",
+    "name": "Hy4",
+    "org": "Tencent",
+    "openrouter": "tencent/hy4",
+    "inPrice": 0.417,
+    "outPrice": 1.2505,
+    "context": 1048576,
+    "created": 1793766031,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.006203,
+      "8000": 0.011405
+    }
+  },
+  {
+    "key": "hy3",
+    "name": "Hy3",
+    "org": "Tencent",
+    "openrouter": "tencent/hy3",
+    "inPrice": 0.132,
+    "outPrice": 0.528,
+    "context": 262144,
+    "created": 1783344048,
+    "maxOut": 128000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003197,
+      "8000": 0.005394
+    }
+  },
+  {
+    "key": "inkling-2-mini",
+    "name": "Inkling 2 Mini",
+    "org": "Thinking Machines",
+    "openrouter": "thinkingmachines/inkling-2-mini",
+    "inPrice": 0.06,
+    "outPrice": 0.24,
+    "context": 1048576,
+    "created": 1795227585,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001999,
+      "8000": 0.002997
+    }
+  },
+  {
+    "key": "inkling-2-small",
+    "name": "Inkling 2 Small",
+    "org": "Thinking Machines",
+    "openrouter": "thinkingmachines/inkling-2-small",
+    "inPrice": 0.15,
+    "outPrice": 0.5,
+    "context": 1048576,
+    "created": 1794261847,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003081,
+      "8000": 0.005161
+    }
+  },
+  {
+    "key": "inkling-small",
+    "name": "Inkling Small",
+    "org": "Thinking Machines",
+    "openrouter": "thinkingmachines/inkling-small",
+    "inPrice": 0.45,
+    "outPrice": 1.2,
+    "context": 524288,
+    "created": 1785443117,
+    "maxOut": 262144,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005993,
+      "8000": 0.010985
+    }
+  },
+  {
+    "key": "inkling",
+    "name": "Inkling",
+    "org": "Thinking Machines",
+    "openrouter": "thinkingmachines/inkling",
+    "inPrice": 1,
+    "outPrice": 4.05,
+    "context": 1048576,
+    "created": 1784325956,
+    "maxOut": 471859,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.01785,
+      "8000": 0.034698
+    }
+  },
+  {
+    "key": "solar-mini-4-5",
+    "name": "Solar Mini 4.5",
+    "org": "Upstage",
+    "openrouter": "upstage/solar-mini-4-5",
+    "inPrice": 0.01,
+    "outPrice": 0.04,
+    "context": 524288,
+    "created": 1795562304,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.001167,
+      "8000": 0.001333
+    }
+  },
+  {
+    "key": "solar-pro4",
+    "name": "Solar Pro 4",
+    "org": "Upstage",
+    "openrouter": "upstage/solar-pro4",
+    "inPrice": 0.15,
+    "outPrice": 0.6,
+    "context": 524288,
+    "created": 1786371636,
+    "maxOut": 471859,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003497,
+      "8000": 0.005993
+    }
+  },
+  {
+    "key": "palmyra-x5",
+    "name": "Palmyra X5",
+    "org": "Writer",
+    "openrouter": "writer/palmyra-x5",
+    "inPrice": 0.6,
+    "outPrice": 6,
+    "context": 1040000,
+    "created": 1769003823,
+    "maxOut": 8192,
+    "reasoning": false,
+    "quote": {
+      "4000": 0.025961,
+      "8000": 0.050921
+    }
+  },
+  {
+    "key": "grok-4.7",
+    "name": "Grok 4.7",
+    "org": "xAI",
+    "openrouter": "x-ai/grok-4.7",
+    "inPrice": 2,
+    "outPrice": 6,
+    "context": 500000,
+    "created": 1790007541,
+    "maxOut": 450000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.025963,
+      "8000": 0.050923
+    }
+  },
+  {
+    "key": "grok-4.6",
+    "name": "Grok 4.6",
+    "org": "xAI",
+    "openrouter": "x-ai/grok-4.6",
+    "inPrice": 2,
+    "outPrice": 6,
+    "context": 500000,
+    "created": 1786548957,
+    "maxOut": 450000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.025963,
+      "8000": 0.050923
+    }
+  },
+  {
+    "key": "grok-4.5",
+    "name": "Grok 4.5",
+    "org": "xAI",
+    "openrouter": "x-ai/grok-4.5",
+    "inPrice": 2,
+    "outPrice": 6,
+    "context": 500000,
+    "created": 1783523154,
+    "maxOut": 450000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.025963,
+      "8000": 0.050923
+    }
+  },
+  {
+    "key": "grok-4.3",
+    "name": "Grok 4.3",
+    "org": "xAI",
+    "openrouter": "x-ai/grok-4.3",
+    "inPrice": 1.25,
+    "outPrice": 2.5,
+    "context": 1000000,
+    "created": 1777591821,
+    "maxOut": 900000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.011402,
+      "8000": 0.021802
+    }
+  },
+  {
+    "key": "grok-4.20",
+    "name": "Grok 4.20",
+    "org": "xAI",
+    "openrouter": "x-ai/grok-4.20",
+    "inPrice": 1.25,
+    "outPrice": 2.5,
+    "context": 2000000,
+    "created": 1774979019,
+    "maxOut": 1800000,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.011402,
+      "8000": 0.021802
+    }
+  },
+  {
+    "key": "mimo-v2.6-flash-mopd",
+    "name": "MiMo-V2.6-Flash-MOPD",
+    "org": "Xiaomi",
+    "openrouter": "xiaomi/mimo-v2.6-flash-mopd",
+    "inPrice": 0.25,
+    "outPrice": 0.5,
+    "context": 1048576,
+    "created": 1795456634,
+    "maxOut": 32768,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005161,
+      "8000": 0.009321
+    }
+  },
+  {
+    "key": "mimo-v2.6-pro-ultraspeed",
+    "name": "MiMo-V2.6-Pro-UltraSpeed",
+    "org": "Xiaomi",
+    "openrouter": "xiaomi/mimo-v2.6-pro-ultraspeed",
+    "inPrice": 4.35,
+    "outPrice": 8.7,
+    "context": 1048576,
+    "created": 1790021267,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.037197,
+      "8000": 0.073389
+    }
+  },
+  {
+    "key": "mimo-v2.6-flash",
+    "name": "MiMo-V2.6-Flash",
+    "org": "Xiaomi",
+    "openrouter": "xiaomi/mimo-v2.6-flash",
+    "inPrice": 0.14,
+    "outPrice": 0.28,
+    "context": 1048576,
+    "created": 1790021264,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002165,
+      "8000": 0.00333
+    }
+  },
+  {
+    "key": "mimo-v2.6-pro",
+    "name": "MiMo-V2.6-Pro",
+    "org": "Xiaomi",
+    "openrouter": "xiaomi/mimo-v2.6-pro",
+    "inPrice": 0.435,
+    "outPrice": 0.87,
+    "context": 1048576,
+    "created": 1790021259,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.00462,
+      "8000": 0.008239
+    }
+  },
+  {
+    "key": "glm-5.4",
+    "name": "GLM 5.4",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-5.4",
+    "inPrice": 1.4,
+    "outPrice": 4.4,
+    "context": 1048576,
+    "created": 1796186836,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.019306,
+      "8000": 0.03761
+    }
+  },
+  {
+    "key": "glm-5.3-prime",
+    "name": "GLM 5.3 Prime",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-5.3-prime",
+    "inPrice": 1.68,
+    "outPrice": 5.28,
+    "context": 1000000,
+    "created": 1790199651,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.022967,
+      "8000": 0.044932
+    }
+  },
+  {
+    "key": "glm-5.3-flashx",
+    "name": "GLM 5.3 FlashX",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-5.3-flashx",
+    "inPrice": 0.37,
+    "outPrice": 1.25,
+    "context": 1048576,
+    "created": 1789744020,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.006201,
+      "8000": 0.011401
+    }
+  },
+  {
+    "key": "glm-5.3-flash",
+    "name": "GLM 5.3 Flash",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-5.3-flash",
+    "inPrice": 0.15,
+    "outPrice": 0.5,
+    "context": 1048576,
+    "created": 1787752741,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.003081,
+      "8000": 0.005161
+    }
+  },
+  {
+    "key": "glm-5.3",
+    "name": "GLM 5.3",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-5.3",
+    "inPrice": 0.0697,
+    "outPrice": 1.4,
+    "context": 1048576,
+    "created": 1787086655,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.006825,
+      "8000": 0.012649
+    }
+  },
+  {
+    "key": "glm-5.2",
+    "name": "GLM 5.2",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-5.2",
+    "inPrice": 0.007,
+    "outPrice": 5.8,
+    "context": 1048576,
+    "created": 1781631930,
+    "maxOut": 943718,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.025129,
+      "8000": 0.049257
+    }
+  },
+  {
+    "key": "glm-5.1",
+    "name": "GLM 5.1",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-5.1",
+    "inPrice": 1.4,
+    "outPrice": 4.4,
+    "context": 204800,
+    "created": 1775578025,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.019306,
+      "8000": 0.03761
+    }
+  },
+  {
+    "key": "glm-5v-turbo",
+    "name": "GLM 5V Turbo",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-5v-turbo",
+    "inPrice": 1.2,
+    "outPrice": 4,
+    "context": 202752,
+    "created": 1775061458,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.017642,
+      "8000": 0.034282
+    }
+  },
+  {
+    "key": "glm-5-turbo",
+    "name": "GLM 5 Turbo",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-5-turbo",
+    "inPrice": 1.2,
+    "outPrice": 4,
+    "context": 202752,
+    "created": 1773583573,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.017642,
+      "8000": 0.034282
+    }
+  },
+  {
+    "key": "glm-5",
+    "name": "GLM 5",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-5",
+    "inPrice": 1,
+    "outPrice": 3.2,
+    "context": 204800,
+    "created": 1770829182,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.014314,
+      "8000": 0.027626
+    }
+  },
+  {
+    "key": "glm-4.7-flash",
+    "name": "GLM 4.7 Flash",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-4.7-flash",
+    "inPrice": 0.0605,
+    "outPrice": 0.4,
+    "context": 131072,
+    "created": 1768833913,
+    "maxOut": 117964,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.002665,
+      "8000": 0.004329
+    }
+  },
+  {
+    "key": "glm-4.7",
+    "name": "GLM 4.7",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-4.7",
+    "inPrice": 0.4,
+    "outPrice": 1.75,
+    "context": 202752,
+    "created": 1766378014,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.008281,
+      "8000": 0.015561
+    }
+  },
+  {
+    "key": "glm-4.6v",
+    "name": "GLM 4.6V",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-4.6v",
+    "inPrice": 0.3,
+    "outPrice": 0.9,
+    "context": 131072,
+    "created": 1765207462,
+    "maxOut": 32768,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.004745,
+      "8000": 0.008489
+    }
+  },
+  {
+    "key": "glm-4.6",
+    "name": "GLM 4.6",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-4.6",
+    "inPrice": 0.5,
+    "outPrice": 2,
+    "context": 202752,
+    "created": 1759235576,
+    "maxOut": 131072,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.009321,
+      "8000": 0.017641
+    }
+  },
+  {
+    "key": "glm-4.5-air",
+    "name": "GLM 4.5 Air",
+    "org": "Z.ai",
+    "openrouter": "z-ai/glm-4.5-air",
+    "inPrice": 0.2,
+    "outPrice": 1.1,
+    "context": 131072,
+    "created": 1753471258,
+    "maxOut": 117964,
+    "reasoning": true,
+    "quote": {
+      "4000": 0.005577,
+      "8000": 0.010153
+    }
+  }
+]
