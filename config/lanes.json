@@ -1,0 +1,8 @@
+{
+  "_help": "Rolling lanes like Polymarket's 5m/15m markets. Windows are clock-aligned (a 5-min lane locks at :00, :05, :10 ...). Each market takes bets for one window, then the two models run during the next window and the result is posted as soon as grading finishes. pairs = \"auto\": every verified working model from config/models.json (npm run models:sync) within maxOutputPrice ($ per 1M output tokens) and maxProbeLatencyMs is eligible, and a fresh pair is drawn for every market. You can also give a fixed list instead, e.g. [[\"gpt-6.2-sol\", \"gemini-4-neon\"], [\"qwen4-max\", \"glm-5.4\"]]. tasks = sealed tasks per duel. maxTokens caps each model reply (cost control).",
+  "createAheadSec": 60,
+  "lanes": [
+    { "key": "5m", "label": "5 min", "minutes": 5, "tasks": 10, "maxTokens": 4000, "pairs": "auto", "maxOutputPrice": 10, "maxProbeLatencyMs": 15000 },
+    { "key": "15m", "label": "15 min", "minutes": 15, "tasks": 40, "maxTokens": 8000, "pairs": "auto", "maxOutputPrice": 60 }
+  ]
+}
