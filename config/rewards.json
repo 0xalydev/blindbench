@@ -1,0 +1,15 @@
+{
+  "enabled": true,
+  "referral": {
+    "directPct": 10,
+    "indirectPct": 5,
+    "windowDays": 30,
+    "minReferrerVolumeSol": 140
+  },
+  "payout": {
+    "hourUtc": 0,
+    "minSol": 0.001,
+    "keepSol": 0.05,
+    "perTx": 8
+  }
+}
