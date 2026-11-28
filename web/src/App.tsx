@@ -1,0 +1,97 @@
+import { useEffect, useMemo, useState } from "react";
+import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
+import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
+import { WalletModalProvider, WalletMultiButton } from "@solana/wallet-adapter-react-ui";
+import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
+import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
+import { connection } from "./lib/chain";
+import { ConfigProvider, ToastProvider, useConfig } from "./lib/ctx";
+import { Home } from "./pages/Home";
+import { Markets } from "./pages/Markets";
+import { MarketPage } from "./pages/Market";
+import { Portfolio } from "./pages/Portfolio";
+import { Records } from "./pages/Records";
+import { Leaderboard } from "./pages/Leaderboard";
+import { Results } from "./pages/Results";
+import { Verify } from "./pages/Verify";
+import { Docs } from "./pages/Docs";
+import { ReferralJoin } from "./components/referral";
+
+const NAV = [
+  ["/", "Fight card"], ["/markets", "Markets"], ["/records", "Records"], ["/leaderboard", "Leaderboard"], ["/results", "Results"], ["/portfolio", "My bets"], ["/docs", "Docs"],
+] as const;
+
+function Header() {
+  const cfg = useConfig();
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const loc = useLocation();
+  useEffect(() => { const f = () => setScrolled(window.scrollY > 8); window.addEventListener("scroll", f); return () => window.removeEventListener("scroll", f); }, []);
+  useEffect(() => setOpen(false), [loc.pathname]);
+  return (
+    <header className={`hdr${scrolled ? " scrolled" : ""}`}>
+      <div className="wrap hdr-in">
+        <Link to="/" className="logo">BLIND<span className="grad">BENCH</span></Link>
+        <nav className="nav">{NAV.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => (isActive ? "on" : "")}>{label}</NavLink>)}</nav>
+        <div className="hdr-right">
+          {cfg && cfg.cluster !== "mainnet-beta" && <span className="netpill">{cfg.cluster}</span>}
+          <WalletMultiButton />
+          <button className="burger" aria-label="Menu" onClick={() => setOpen((o) => !o)}><span /><span /><span /></button>
+        </div>
+      </div>
+      <div className={`mnav${open ? " open" : ""}`}>{NAV.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</div>
+    </header>
+  );
+}
+
+function Footer() {
+  const cfg = useConfig();
+  return (
+    <footer>
+      <div className="wrap">
+        <span>Blindbench · sealed AI model duels on Solana · {cfg ? `${(cfg.feeBps / 100).toFixed(cfg.feeBps % 100 ? 1 : 0)}% flat fee` : ""}</span>
+        <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}><Link to="/docs/how-it-works">How it works</Link><Link to="/docs/models">Models</Link><Link to="/docs/api">API</Link><Link to="/results">Results</Link><Link to="/docs/verify">Verify a duel</Link></span>
+      </div>
+    </footer>
+  );
+}
+
+function NotFound() {
+  return <div className="wrap"><div className="empty" style={{ marginTop: 60 }}><b>Nothing here</b><Link to="/" className="cb">Back to the fight card</Link></div></div>;
+}
+
+export function App() {
+  const wallets = useMemo(() => [new PhantomWalletAdapter(), new SolflareWalletAdapter()], []);
+  const loc = useLocation();
+  useEffect(() => { if (!loc.hash) window.scrollTo(0, 0); }, [loc.pathname, loc.hash]);
+  return (
+    <ConnectionProvider endpoint={connection.rpcEndpoint} config={{ commitment: "confirmed" }}>
+      <WalletProvider wallets={wallets} autoConnect>
+        <WalletModalProvider>
+          <ConfigProvider>
+            <ToastProvider>
+              <Header />
+              <ReferralJoin />
+              <main>
+                <Routes>
+                  <Route path="/" element={<Home />} />
+                  <Route path="/markets" element={<Markets />} />
+                  <Route path="/duel/:id" element={<MarketPage />} />
+                  <Route path="/portfolio" element={<Portfolio />} />
+                  <Route path="/records" element={<Records />} />
+                  <Route path="/leaderboard" element={<Leaderboard />} />
+                  <Route path="/results" element={<Results />} />
+                  <Route path="/verify/:id" element={<Verify />} />
+                  <Route path="/docs" element={<Docs />} />
+                  <Route path="/docs/:slug" element={<Docs />} />
+                  <Route path="*" element={<NotFound />} />
+                </Routes>
+              </main>
+              <Footer />
+            </ToastProvider>
+          </ConfigProvider>
+        </WalletModalProvider>
+      </WalletProvider>
+    </ConnectionProvider>
+  );
+}
