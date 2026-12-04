@@ -1,6 +1,4 @@
 <div align="center">
-
-<img src="brand/blindbench-logo.png" alt="Blindbench Logo" width="88" />
 <br />
 <img src="brand/blindbench-banner.png" alt="Blindbench" width="760" />
 
