@@ -1,6 +1,8 @@
 import { Connection, PublicKey, Transaction, ComputeBudgetProgram, type TransactionInstruction } from "@solana/web3.js";
 import type { WalletContextState } from "@solana/wallet-adapter-react";
-import { betInstructions, explainError } from "@shared/protocol.ts";
+import { createTransferCheckedInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
+import { betInstructions, betMemo, explainError, memoIx } from "@shared/protocol.ts";
+import type { TokenConfig } from "./api";
 
 // All RPC goes through our server (/rpc) so no RPC key is ever exposed in the browser.
 export const connection = new Connection(`${window.location.origin}/rpc`, { commitment: "confirmed", disableRetryOnRateLimit: true });
@@ -46,3 +48,24 @@ export async function placeBet(wallet: WalletContextState, pool: string, marketI
 
 export const explorer = (cluster: string, kind: "tx" | "address", v: string) =>
   `https://solscan.io/${kind === "tx" ? "tx" : "account"}/${v}${cluster === "mainnet-beta" ? "" : `?cluster=${cluster}`}`;
+
+/** The wallet's token account for the project token, and its balance in base units (0 if it has none). */
+export async function tokenBalance(owner: PublicKey, t: TokenConfig): Promise<number> {
+  const ata = getAssociatedTokenAddressSync(new PublicKey(t.mint), owner, false, new PublicKey(t.program));
+  try { return Number((await connection.getTokenAccountBalance(ata, "confirmed")).value.amount); } catch { return 0; }
+}
+
+/** A holder-duel bet: project tokens to the pool's token account + the same bet memo. */
+export async function placeTokenBet(wallet: WalletContextState, t: TokenConfig, marketId: number, side: number, units: bigint): Promise<BetReceipt> {
+  const owner = wallet.publicKey!;
+  const mint = new PublicKey(t.mint), program = new PublicKey(t.program);
+  const src = getAssociatedTokenAddressSync(mint, owner, false, program);
+  const ixs = [createTransferCheckedInstruction(src, mint, new PublicKey(t.poolAccount), owner, units, t.decimals, [], program), memoIx(betMemo(marketId, side), owner)];
+  const sig = await send(wallet, ixs);
+  for (let i = 0; i < 6; i++) {
+    const r = await fetch("/api/bets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ signature: sig }) }).then((x) => x.json()).catch(() => null);
+    if (r && r.status && r.status !== "pending") return { sig, status: r.status, reason: r.reason };
+    await new Promise((res) => setTimeout(res, 1500));
+  }
+  return { sig, status: "pending" };
+}

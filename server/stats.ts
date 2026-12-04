@@ -35,6 +35,8 @@ export function publicMarket(m: MarketRow) {
     status: m.status, winner: m.winner, fee: m.fee, feeBps: fb, settledTs: m.settled_ts, paidOut: m.paid_out,
     runState: m.run_state, runError: m.run_error, settleSig: m.settle_sig, createSig: m.create_sig,
     seed: revealed ? m.seed : null, salt: revealed ? m.salt : null,
+    // holder duels: amounts are token base units, winners share `prize` lamports, the losing side's tokens are burned
+    currency: (m.currency ?? "sol") as "sol" | "token", prize: m.prize ?? 0, burn: m.burn ?? 0, burnSig: m.burn_sig ?? null,
   };
 }
 
@@ -144,18 +146,20 @@ export function laneView(laneKey: string) {
 
 export function siteStats() {
   const dayStart = Math.floor(now() / DAY) * DAY;
-  const today = db.prepare("SELECT COALESCE(SUM(total_a + total_b), 0) AS pool, COUNT(*) AS n FROM markets WHERE onchain = 1 AND lock_ts >= ? AND lock_ts < ?").get(dayStart, dayStart + DAY) as { pool: number; n: number };
+  const today = db.prepare("SELECT COALESCE(SUM(CASE WHEN currency != 'token' THEN total_a + total_b ELSE 0 END), 0) AS pool, COUNT(*) AS n FROM markets WHERE onchain = 1 AND lock_ts >= ? AND lock_ts < ?").get(dayStart, dayStart + DAY) as { pool: number; n: number };
   const wallets = db.prepare("SELECT COUNT(DISTINCT user) AS n FROM activity WHERE ts >= ?").get(dayStart) as { n: number };
   const settled = db.prepare("SELECT COUNT(*) AS n FROM markets WHERE status = 1").get() as { n: number };
-  const volume = db.prepare("SELECT COALESCE(SUM(total_a + total_b), 0) AS v FROM markets WHERE onchain = 1").get() as { v: number };
-  const paid = db.prepare("SELECT COALESCE(SUM(paid_out), 0) AS v FROM markets").get() as { v: number };
-  return { todayPool: today.pool, todayDuels: today.n, walletsToday: wallets.n, settled: settled.n, volume: volume.v, paidOut: paid.v, feeBps: feeBps() };
+  const volume = db.prepare("SELECT COALESCE(SUM(total_a + total_b), 0) AS v FROM markets WHERE onchain = 1 AND currency != 'token'").get() as { v: number };
+  const burned = db.prepare("SELECT COALESCE(SUM(burn), 0) AS v FROM markets WHERE burn_sig IS NOT NULL").get() as { v: number };
+  const prizes = db.prepare("SELECT COALESCE(SUM(prize), 0) AS v FROM positions WHERE prize_sig IS NOT NULL").get() as { v: number };
+  const paid = db.prepare("SELECT COALESCE(SUM(paid_out), 0) AS v FROM markets WHERE currency != 'token'").get() as { v: number };
+  return { todayPool: today.pool, todayDuels: today.n, walletsToday: wallets.n, settled: settled.n, volume: volume.v, paidOut: paid.v, feeBps: feeBps(), tokensBurned: burned.v, holderPrizes: prizes.v };
 }
 
 export function leaderboard(days: number | null) {
   const since = days ? now() - days * DAY : 0;
   const rows = db.prepare(`SELECT p.user, p.amount_a, p.amount_b, p.payout, m.status, m.winner FROM positions p JOIN markets m ON m.id = p.market_id
-    WHERE m.status != 0 AND m.settled_ts >= ?`).all(since) as (PositionRow & { status: number; winner: number })[];
+    WHERE m.status != 0 AND m.settled_ts >= ? AND m.currency != 'token'`).all(since) as (PositionRow & { status: number; winner: number })[];
   const by = new Map<string, { user: string; volume: number; pnl: number; bets: number; wins: number; losses: number }>();
   for (const r of rows) {
     const e = by.get(r.user) ?? { user: r.user, volume: 0, pnl: 0, bets: 0, wins: 0, losses: 0 };
@@ -180,18 +184,21 @@ export function portfolio(user: string) {
     // if still open: what each side would pay right now
     const potA = r.total_a ? Math.floor((r.amount_a * (r.total_a + r.total_b) * (1 - fb / 10000)) / r.total_a) : 0;
     const potB = r.total_b ? Math.floor((r.amount_b * (r.total_a + r.total_b) * (1 - fb / 10000)) / r.total_b) : 0;
+    const token = m.currency === "token";
     return {
       market: m, amountA: r.amount_a, amountB: r.amount_b, stake, payout: r.payout, claimed: !!r.claimed, onchain: !!r.p_open, claimSig: r.claim_sig,
-      pnl: r.payout === null ? null : r.payout - stake, potentialA: potA, potentialB: potB,
+      pnl: r.payout === null ? null : r.payout - stake,
+      potentialA: token ? r.amount_a : potA, potentialB: token ? r.amount_b : potB,
+      prize: (r as any).prize ?? 0, prizeSig: (r as any).prize_sig ?? null,
     };
   });
 }
 
 export function activity(marketId?: number, limit = 40) {
   const rows = marketId === undefined
-    ? db.prepare("SELECT a.*, m.model_a, m.model_b FROM activity a JOIN markets m ON m.id = a.market_id ORDER BY a.ts DESC, a.id DESC LIMIT ?").all(limit)
-    : db.prepare("SELECT a.*, m.model_a, m.model_b FROM activity a JOIN markets m ON m.id = a.market_id WHERE a.market_id = ? ORDER BY a.ts DESC, a.id DESC LIMIT ?").all(marketId, limit);
-  return (rows as any[]).map((r) => ({ id: r.id, marketId: r.market_id, user: r.user, side: r.side, amount: r.amount, ts: r.ts, model: modelByKey(r.side === 1 ? r.model_a : r.model_b)?.name ?? (r.side === 1 ? r.model_a : r.model_b) }));
+    ? db.prepare("SELECT a.*, m.model_a, m.model_b, m.currency FROM activity a JOIN markets m ON m.id = a.market_id ORDER BY a.ts DESC, a.id DESC LIMIT ?").all(limit)
+    : db.prepare("SELECT a.*, m.model_a, m.model_b, m.currency FROM activity a JOIN markets m ON m.id = a.market_id WHERE a.market_id = ? ORDER BY a.ts DESC, a.id DESC LIMIT ?").all(marketId, limit);
+  return (rows as any[]).map((r) => ({ id: r.id, marketId: r.market_id, user: r.user, side: r.side, amount: r.amount, currency: r.currency ?? "sol", ts: r.ts, model: modelByKey(r.side === 1 ? r.model_a : r.model_b)?.name ?? (r.side === 1 ? r.model_a : r.model_b) }));
 }
 
 export function poolHistory(marketId: number) {

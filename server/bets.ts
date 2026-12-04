@@ -3,31 +3,58 @@
 // wallet's history every few seconds so nothing is missed), checks them and books the position.
 // A transfer that cannot count as a bet (no memo, unknown duel, arrived after the lock, below the
 // minimum, betting paused) is marked for a full refund to the wallet that sent it.
-import type { ParsedTransactionWithMeta } from "@solana/web3.js";
+import type { ParsedTransactionWithMeta, PublicKey } from "@solana/web3.js";
 import { db, getMarket, kvGet, kvSet, now } from "./db.ts";
 import { env, pool } from "./env.ts";
 import { connection } from "./chain.ts";
 import { announce, log } from "./bus.ts";
 import { minBet, paused } from "./settings.ts";
 import { parseBetMemo, SIDE_A, STATUS } from "../shared/protocol.ts";
+import { poolTokenAccount, tokenInfoSync } from "./token.ts";
 
-export interface BetTx { from: string; lamports: number; bet: { marketId: number; side: number } | null; problem: string | null }
+export interface BetTx {
+  from: string;
+  /** lamports for a SOL bet, token base units for a token bet */
+  lamports: number;
+  asset: "sol" | "token";
+  /** token account the tokens came from (refunds go back there); null for SOL */
+  src: string | null;
+  bet: { marketId: number; side: number } | null;
+  problem: string | null;
+}
 
-/** Read a confirmed transaction: the SOL it sent to the pool wallet and the bet memo, if any. Pure. */
-export function readBetTx(tx: ParsedTransactionWithMeta, poolAddr: string): BetTx | null {
+/** Read a confirmed transaction: the SOL it sent to the pool wallet (or the tokens it sent to the pool's token
+ *  account) and the bet memo, if any. Pure. */
+export function readBetTx(tx: ParsedTransactionWithMeta, poolAddr: string, tok: { account: string } | null = null): BetTx | null {
   if (!tx.meta || tx.meta.err) return null;
   const ixs = tx.transaction.message.instructions as any[];
   const transfers = ixs.filter((ix) => ix.program === "system" && ix.parsed?.type === "transfer" && ix.parsed.info?.destination === poolAddr);
-  if (!transfers.length) return null; // not money in (our own payouts, memos, ...)
+  const tokens = tok ? ixs.filter((ix) => (ix.program === "spl-token-2022" || ix.program === "spl-token")
+    && (ix.parsed?.type === "transferChecked" || ix.parsed?.type === "transfer") && ix.parsed.info?.destination === tok.account) : [];
+  if (!transfers.length && !tokens.length) return null; // not money in (our own payouts, memos, ...)
+  const memos = ixs.filter((ix) => ix.program === "spl-memo" && typeof ix.parsed === "string").map((ix) => parseBetMemo(ix.parsed)).filter(Boolean) as { marketId: number; side: number }[];
+  const memoProblem = memos.length !== 1 ? (memos.length ? "more than one bet memo" : "no bet memo (which duel and side?)") : null;
+  if (tokens.length) {
+    const ownerOf = (t: any) => (t.parsed.info.authority ?? t.parsed.info.multisigAuthority) as string;
+    const owners = [...new Set(tokens.map(ownerOf))];
+    const from = owners[0];
+    const mine = tokens.filter((t) => ownerOf(t) === from);
+    const amount = mine.reduce((s, t) => s + Number(t.parsed.info.tokenAmount?.amount ?? t.parsed.info.amount ?? 0), 0);
+    let problem: string | null = null;
+    if (transfers.length) problem = "SOL and tokens in one transaction";
+    else if (owners.length > 1) problem = "several senders in one transaction";
+    else if (tokens.length > 1) problem = "more than one transfer in one bet";
+    else problem = memoProblem;
+    return { from, lamports: amount, asset: "token", src: mine[0].parsed.info.source as string, bet: memos.length === 1 ? memos[0] : null, problem };
+  }
   const sources = [...new Set(transfers.map((t) => t.parsed.info.source as string))];
   const from = sources[0];
   const lamports = transfers.filter((t) => t.parsed.info.source === from).reduce((s, t) => s + Number(t.parsed.info.lamports), 0);
-  const memos = ixs.filter((ix) => ix.program === "spl-memo" && typeof ix.parsed === "string").map((ix) => parseBetMemo(ix.parsed)).filter(Boolean) as { marketId: number; side: number }[];
   let problem: string | null = null;
   if (sources.length > 1) problem = "several senders in one transaction";
   else if (transfers.length > 1) problem = "more than one transfer in one bet";
-  else if (memos.length !== 1) problem = memos.length ? "more than one bet memo" : "no bet memo (which duel and side?)";
-  return { from, lamports, bet: memos.length === 1 ? memos[0] : null, problem };
+  else problem = memoProblem;
+  return { from, lamports, asset: "sol", src: null, bet: memos.length === 1 ? memos[0] : null, problem };
 }
 
 /** Wallets that top up the pool's fee reserve: the treasury (dev claim wallet) and POOL_FUNDERS. */
@@ -38,26 +65,33 @@ export function applyBet(sig: string, t: BetTx, blockTs: number, slot: number): 
   return db.transaction(() => {
     const seen = db.prepare("SELECT status FROM bets WHERE sig = ?").get(sig) as { status: string } | undefined;
     if (seen) return seen.status;
-    if (!t.bet && funders().has(t.from)) {
+    if (!t.bet && t.asset === "sol" && funders().has(t.from)) {
       db.prepare("INSERT INTO bets (sig, user, amount, block_ts, slot, status, reason, ts) VALUES (?, ?, ?, ?, ?, 'deposit', 'reserve top-up', ?)").run(sig, t.from, t.lamports, blockTs, slot, now());
       return "deposit";
     }
     const m = t.bet ? getMarket(t.bet.marketId) : undefined;
+    const tk = tokenInfoSync();
+    const unit = t.asset === "token" && tk ? 10 ** tk.decimals : 1e9;
     let reason = t.problem;
-    if (!reason && (!m || !m.onchain)) reason = "unknown duel";
+    if (!reason && t.asset === "token" && !tk) reason = "token bets are off";
+    else if (!reason && (!m || !m.onchain)) reason = "unknown duel";
+    else if (!reason && (m!.currency ?? "sol") !== t.asset) reason = t.asset === "token" ? "this duel takes SOL, not tokens" : "this duel takes tokens, not SOL";
     else if (!reason && m!.status !== STATUS.OPEN) reason = "duel already finished";
     else if (!reason && blockTs >= m!.lock_ts) reason = "arrived after betting locked";
     else if (!reason && paused()) reason = "betting is paused";
-    else if (!reason && t.lamports < minBet()) reason = "below the minimum bet";
+    else if (!reason && t.asset === "sol" && t.lamports < minBet()) reason = "below the minimum bet";
+    else if (!reason && t.asset === "token" && t.lamports < env.tokenMinBet * unit) reason = "below the minimum token bet";
+    const label = `${(t.lamports / unit).toFixed(t.asset === "token" ? 0 : 4)} ${t.asset === "token" ? "tokens" : "SOL"}`;
     if (reason) {
-      const status = t.lamports >= Math.round(env.refundMinSol * 1e9) ? "refund" : "kept";
-      db.prepare("INSERT INTO bets (sig, market_id, user, side, amount, block_ts, slot, status, reason, ts) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
-        .run(sig, t.bet?.marketId ?? null, t.from, t.bet?.side ?? null, t.lamports, blockTs, slot, status, reason, now());
-      log("bets", `${sig.slice(0, 10)}… ${(t.lamports / 1e9).toFixed(4)} SOL from ${t.from}: ${reason} -> ${status}`);
+      const refundMin = t.asset === "token" ? env.tokenRefundMin * unit : Math.round(env.refundMinSol * 1e9);
+      const status = t.lamports >= refundMin ? "refund" : "kept";
+      db.prepare("INSERT INTO bets (sig, market_id, user, side, amount, block_ts, slot, status, reason, ts, asset, src) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+        .run(sig, t.bet?.marketId ?? null, t.from, t.bet?.side ?? null, t.lamports, blockTs, slot, status, reason, now(), t.asset, t.src);
+      log("bets", `${sig.slice(0, 10)}… ${label} from ${t.from}: ${reason} -> ${status}`);
       return status;
     }
     const { marketId, side } = t.bet!;
-    db.prepare("INSERT INTO bets (sig, market_id, user, side, amount, block_ts, slot, status, ts) VALUES (?, ?, ?, ?, ?, ?, ?, 'ok', ?)").run(sig, marketId, t.from, side, t.lamports, blockTs, slot, now());
+    db.prepare("INSERT INTO bets (sig, market_id, user, side, amount, block_ts, slot, status, ts, asset, src) VALUES (?, ?, ?, ?, ?, ?, ?, 'ok', ?, ?, ?)").run(sig, marketId, t.from, side, t.lamports, blockTs, slot, now(), t.asset, t.src);
     const a = side === SIDE_A ? t.lamports : 0, b = side === SIDE_A ? 0 : t.lamports;
     db.prepare(`INSERT INTO positions (market_id, user, amount_a, amount_b, first_ts, open) VALUES (?, ?, ?, ?, ?, 1)
       ON CONFLICT(market_id, user) DO UPDATE SET amount_a = amount_a + excluded.amount_a, amount_b = amount_b + excluded.amount_b, first_ts = MIN(first_ts, excluded.first_ts)`).run(marketId, t.from, a, b, blockTs);
@@ -90,7 +124,8 @@ export async function ingest(sig: string): Promise<string> {
   if (seen) return seen.status;
   const tx = await fetchParsed(sig);
   if (!tx) return "pending";
-  const t = readBetTx(tx, pool().publicKey.toBase58());
+  const tk = tokenInfoSync();
+  const t = readBetTx(tx, pool().publicKey.toBase58(), tk ? { account: poolTokenAccount(tk).toBase58() } : null);
   if (!t) {
     if (!tx.meta?.err) db.prepare("INSERT OR IGNORE INTO bets (sig, status, reason, ts) VALUES (?, 'ignored', 'not a transfer to the pool', ?)").run(sig, now());
     return "ignored";
@@ -110,8 +145,19 @@ export function syncBets(): Promise<void> {
 
 async function scan() {
   const started = now();
-  const addr = pool().publicKey;
-  const cursor = kvGet("bets_cursor") ?? undefined;
+  const own = new Set<string>();
+  for (const r of db.prepare("SELECT sig FROM transfers WHERE sig IS NOT NULL UNION SELECT create_sig FROM markets WHERE create_sig IS NOT NULL UNION SELECT settle_sig FROM markets WHERE settle_sig IS NOT NULL").all() as { sig: string }[]) own.add(r.sig);
+  // SOL bets reach the pool wallet; token bets reach the pool's token account (a different address)
+  const tk = tokenInfoSync();
+  const targets: [PublicKey, string][] = [[pool().publicKey, "bets_cursor"]];
+  if (tk) targets.push([poolTokenAccount(tk), "bets_cursor_token"]);
+  for (const [addr, key] of targets) if (!(await scanAddress(addr, key, own))) return;
+  kvSet("bets_synced_ts", String(started));
+}
+
+/** Returns false when a transaction is not readable yet (the cursor stays and the next scan retries). */
+async function scanAddress(addr: PublicKey, cursorKey: string, own: Set<string>): Promise<boolean> {
+  const cursor = kvGet(cursorKey) ?? undefined;
   const sigs: { signature: string; err: unknown }[] = [];
   let before: string | undefined;
   for (let page = 0; page < 10; page++) {
@@ -120,16 +166,14 @@ async function scan() {
     if (batch.length < 1000) break;
     before = batch[batch.length - 1].signature;
   }
-  const own = new Set<string>();
-  for (const r of db.prepare("SELECT sig FROM transfers WHERE sig IS NOT NULL UNION SELECT create_sig FROM markets WHERE create_sig IS NOT NULL UNION SELECT settle_sig FROM markets WHERE settle_sig IS NOT NULL").all() as { sig: string }[]) own.add(r.sig);
   for (const s of sigs.reverse()) {
     if (!s.err && !own.has(s.signature)) {
       const st = await ingest(s.signature);
-      if (st === "pending") return; // keep the cursor here and try again on the next scan
+      if (st === "pending") return false;
     }
-    kvSet("bets_cursor", s.signature);
+    kvSet(cursorKey, s.signature);
   }
-  kvSet("bets_synced_ts", String(started));
+  return true;
 }
 
 export function startBetScanner() {

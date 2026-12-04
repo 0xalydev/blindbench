@@ -1,5 +1,6 @@
 import express from "express";
 import cors from "cors";
+import { poolTokenAccount, tokenInfoSync } from "./token.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { env, lanesConfig, models, pool, ROOT } from "./env.ts";
@@ -18,6 +19,7 @@ const RPC_METHODS = new Set([
   "getLatestBlockhash", "sendTransaction", "getSignatureStatuses", "getBalance", "getAccountInfo", "getMultipleAccounts",
   "simulateTransaction", "getMinimumBalanceForRentExemption", "getFeeForMessage", "getBlockHeight", "getSlot",
   "getEpochInfo", "getRecentPrioritizationFees", "isBlockhashValid", "getGenesisHash", "getVersion", "getTransaction",
+  "getTokenAccountBalance",
 ]);
 const hits = new Map<string, { n: number; t: number }>();
 function limited(ip: string, max: number): boolean {
@@ -26,6 +28,15 @@ function limited(ip: string, max: number): boolean {
   if (!h || t - h.t > 60_000) { hits.set(ip, { n: 1, t }); return false; }
   h.n++;
   return h.n > max;
+}
+
+/** What the site needs to build a token bet (null until the token is loaded at boot). */
+function tokenView() {
+  const t = tokenInfoSync();
+  if (!t) return null;
+  let poolAccount = "";
+  try { poolAccount = poolTokenAccount(t).toBase58(); } catch { /* pool wallet not loaded */ }
+  return { mint: t.mint.toBase58(), program: t.program.toBase58(), decimals: t.decimals, poolAccount, minBet: env.tokenMinBet, prizeSol: env.holderPrizeSol, symbol: "BLINDBENCH" };
 }
 
 export function createApp() {
@@ -57,6 +68,7 @@ export function createApp() {
     res.json({
       cluster: env.cluster, pool: poolAddr, feeBps: feeBps(), minBet: minBet(), paused: paused(), treasury: env.treasury,
       tokenCa: env.tokenCa,
+      token: tokenView(),
       models: models().map(({ key, name, org }) => ({ key, name, org })),
     });
   });
