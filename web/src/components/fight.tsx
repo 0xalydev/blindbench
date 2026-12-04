@@ -86,10 +86,10 @@ export function Poster({ m, tape, side, onSide, label = "Main event" }: { m: Mar
       </div>
       <div className="odds">
         <button className={`od l${side === 1 ? " sel" : ""}${done && m.winner !== 1 ? " dim" : ""}`} onClick={() => onSide?.(1)} disabled={locked}>
-          <span>{amt(m, m.a.total)} · {m.a.bettors} wallets<br /><small>{m.currency === "token" ? `wins ${sol(m.prize, 3)} SOL prize` : `pays ${mult(m.a.mult)}`}</small></span><b>{cents(m.priceA)}</b>
+          <span>{amt(m, m.a.total)} · {m.a.bettors} wallets<br /><small>{m.currency === "token" ? (m.prize > 0 ? `wins ${sol(m.prize, 3)} SOL prize` : "lose = burned") : `pays ${mult(m.a.mult)}`}</small></span><b>{cents(m.priceA)}</b>
         </button>
         <button className={`od r${side === 2 ? " sel" : ""}${done && m.winner !== 2 ? " dim" : ""}`} onClick={() => onSide?.(2)} disabled={locked}>
-          <b>{cents(1 - m.priceA)}</b><span style={{ textAlign: "right" }}>{amt(m, m.b.total)} · {m.b.bettors} wallets<br /><small>{m.currency === "token" ? `wins ${sol(m.prize, 3)} SOL prize` : `pays ${mult(m.b.mult)}`}</small></span>
+          <b>{cents(1 - m.priceA)}</b><span style={{ textAlign: "right" }}>{amt(m, m.b.total)} · {m.b.bettors} wallets<br /><small>{m.currency === "token" ? (m.prize > 0 ? `wins ${sol(m.prize, 3)} SOL prize` : "lose = burned") : `pays ${mult(m.b.mult)}`}</small></span>
         </button>
       </div>
       {tape ? <Tape a={tape.a} b={tape.b} /> : <div style={{ height: 30 }} />}
@@ -101,7 +101,7 @@ export function BetSlip(props: { m: Market; side: number; setSide: (s: number) =
   return props.m.currency === "token" ? <TokenBetSlip {...props} /> : <SolBetSlip {...props} />;
 }
 
-/** Holder duel: bet project tokens. Win = tokens back + a share of the SOL prize. Lose = tokens burned. */
+/** Holder duel: bet project tokens. Win = tokens back (+ a share of the SOL prize, if the duel has one). Lose = tokens burned. */
 function TokenBetSlip({ m, side, setSide }: { m: Market; side: number; setSide: (s: number) => void }) {
   const cfg = useConfig();
   const wallet = useWallet();
@@ -157,8 +157,8 @@ function TokenBetSlip({ m, side, setSide }: { m: Market; side: number; setSide: 
       </div>
       <label className="amt"><input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))} disabled={locked} aria-label={`Amount in ${TOKEN_LABEL}`} /><span>{TOKEN_LABEL}</span></label>
       <div className="chips">{["10000", "50000", "100000"].map((v) => <button key={v} onClick={() => setAmount(v)}>{tok(Number(v) * TOKEN_UNIT)}</button>)}<button onClick={() => bal && setAmount(String(Math.floor(bal.tok / TOKEN_UNIT)))}>Max</button></div>
-      <div className="kv"><span>SOL prize for the winners</span><b>{sol(m.prize, 3)} SOL</b></div>
-      <div className="kv"><span>If {mine.name} wins</span><b>tokens back + ≈ {sol(share, 4)} SOL</b></div>
+      {m.prize > 0 && <div className="kv"><span>SOL prize for the winners</span><b>{sol(m.prize, 3)} SOL</b></div>}
+      <div className="kv"><span>If {mine.name} wins</span><b>{m.prize > 0 ? <>tokens back + ≈ {sol(share, 4)} SOL</> : "all your tokens back"}</b></div>
       <div className="kv"><span>If {mine.name} loses</span><b>your tokens are burned</b></div>
       <div className="kv"><span>Tie or one side empty</span><b>all tokens back</b></div>
       {wallet.publicKey && <div className="kv"><span>Your {TOKEN_LABEL}</span><b>{bal === null ? "…" : tok(bal.tok)}</b></div>}
@@ -166,7 +166,7 @@ function TokenBetSlip({ m, side, setSide }: { m: Market; side: number; setSide: 
         {locked ? "Betting closed" : busy ? "Confirm in wallet…" : wallet.connected ? `Back ${mine.name}` : "Connect wallet to bet"}
       </button>
       {err && <div className="err">{err}</div>}
-      <p className="note">Holder duels take no fee. Winners get every token they staked back and share the SOL prize by tokens staked; the prize is paid from the Blindbench treasury wallet. Every token on the losing side is burned for good. If the models fail, the result is a tie, or one side has no bets, everyone gets all tokens back and nothing is burned.</p>
+      <p className="note">Holder duels take no fee. Winners get every token they staked back{m.prize > 0 ? " and share the SOL prize by tokens staked" : ""}. Every token on the losing side is burned for good. If the models fail, the result is a tie, or one side has no bets, everyone gets all tokens back and nothing is burned.</p>
     </div>
   );
 }

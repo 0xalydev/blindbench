@@ -130,6 +130,10 @@ export function createApp() {
     res.json(p);
   });
   api.get("/burns", (_req, res) => res.json(S.burns(50)));
+  api.get("/treasury", async (_req, res) => {
+    try { const { treasuryView } = await import("./claims.ts"); res.json(await treasuryView()); }
+    catch (e) { res.status(500).json({ error: String((e as Error).message ?? e) }); }
+  });
   api.get("/weekly", (req, res) => res.json(listLong(req.query.user ? String(req.query.user) : undefined)));
   api.get("/weekly/:id", (req, res) => {
     const m = getLong(Number(req.params.id));

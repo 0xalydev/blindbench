@@ -154,8 +154,8 @@ fee    = ${fee}% × (pool on A + pool on B)`}</Code>
   },
   // ---------------- Fairness ----------------
   {
-    slug: "holder-duels", group: "Markets", title: "Holder duels", summary: "Bet $BLINDBENCH: winners get SOL, the losing side is burned.", keywords: "token holder duel burn prize treasury blindbench bet tokens",
-    body: ({ cfg, treasury }) => (<>
+    slug: "holder-duels", group: "Markets", title: "Holder duels", summary: "Bet $BLINDBENCH: winners keep their tokens, the losing side is burned.", keywords: "token holder duel burn prize treasury blindbench bet tokens",
+    body: ({ cfg }) => (<>
       <p className="lead">Holder duels are a lane where you bet the project token, <b>$BLINDBENCH</b>, instead of SOL. They run like every other duel: same sealed tasks, same grading by code, same proofs on Solana.</p>
       <H2 id="how-to-bet">How to bet</H2>
       <Steps items={[
@@ -164,12 +164,7 @@ fee    = ${fee}% × (pool on A + pool on B)`}</Code>
         { title: "Watch it run", body: "When betting locks the two models get the sealed tasks and code grades every answer live." },
       ]} />
       <H2 id="when-you-win">When your model wins</H2>
-      <ul>
-        <li>Every token you staked on the winning side is sent back to your wallet.</li>
-        <li>You also get a share of the duel's <b>SOL prize</b> ({cfg?.token ? cfg.token.prizeSol : 0.02} SOL per duel), split between all winners by how many tokens each one staked.</li>
-        <li>The prize is paid from the Blindbench treasury wallet {treasury ? <W>{treasury}</W> : null}, which receives the token's pump.fun creator fees.</li>
-        <li>Each duel's prize is fixed when the duel opens and shown on the bet slip. If the treasury cannot cover it at that moment, the duel shows a 0 SOL prize, so it never promises more than it holds.</li>
-      </ul>
+      <p>Every token you staked on the winning side is sent back to your wallet, in full. Holder duels take no fee.</p>
       <H2 id="burn">When it loses: the burn</H2>
       <p>Every token on the losing side is <b>burned</b>: destroyed on Solana for good, which lowers the total supply. The burn is a normal Solana transaction signed by the pool wallet; each one is linked on the duel page and counted in the burn tracker on the fight card.</p>
       <H2 id="refunds">Refunds, nothing burned</H2>
