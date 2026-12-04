@@ -37,6 +37,7 @@ async function main() {
   startPayouts();
   { const { startLong } = await import("./long.ts"); startLong(); }
   startRewards();
+  { const { startClaims } = await import("./claims.ts"); startClaims(); }
   // models are paid with OpenRouter API key (if set) or with x402 from the payer wallet
   if (env.openrouterApiKey) {
     log("boot", `openrouter direct mode active${env.openrouterCheapModels.length ? ` (background cheap pool: ${env.openrouterCheapModels.join(", ")})` : ""}`);

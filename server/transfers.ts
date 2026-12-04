@@ -11,11 +11,25 @@ import { log } from "./bus.ts";
 
 // payout / refund / fee move SOL from the pool wallet. Holder duels add: token_payout and token_refund (tokens
 // from the pool's token account), burn (losing-side tokens) and prize (SOL from the dev claim wallet).
-export type Purpose = "payout" | "refund" | "fee" | "token_payout" | "token_refund" | "burn" | "prize" | "long_payout" | "long_fee";
+export type Purpose = "payout" | "refund" | "fee" | "token_payout" | "token_refund" | "burn" | "prize" | "long_payout" | "long_fee" | "fee_split" | "fee_burn";
 export const PER_TX = 8;
 
 // what each purpose marks as done / gives back when a transfer fails
 const HANDLERS: Record<Purpose, { done: (id: number, sig: string) => void; release: (id: number) => void }> = {
+  // creator-fee split (claims.ts): 50/30/20 from the claim wallet, and the burn of bought tokens
+  fee_split: {
+    done: (id, sig) => db.prepare("UPDATE fee_cycles SET send_sig = ? WHERE send_tx = ?").run(sig, id),
+    release: (id) => {
+      const c = db.prepare("SELECT id FROM fee_cycles WHERE send_tx = ?").get(id) as { id: number } | undefined;
+      if (!c) return;
+      db.prepare("UPDATE fee_claims SET cycle_id = NULL WHERE cycle_id = ?").run(c.id);
+      db.prepare("DELETE FROM fee_cycles WHERE id = ?").run(c.id);
+    },
+  },
+  fee_burn: {
+    done: (id, sig) => db.prepare("UPDATE fee_cycles SET burn_sig = ? WHERE burn_tx = ?").run(sig, id),
+    release: (id) => db.prepare("UPDATE fee_cycles SET burn_tx = NULL WHERE burn_tx = ?").run(id),
+  },
   payout: {
     done: (id, sig) => {
       const rows = db.prepare("SELECT market_id, payout FROM positions WHERE payout_tx = ?").all(id) as { market_id: number; payout: number }[];

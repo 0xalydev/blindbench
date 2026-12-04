@@ -15,11 +15,12 @@ import { Results } from "./pages/Results";
 import { Verify } from "./pages/Verify";
 import { Docs } from "./pages/Docs";
 import { ModelPage } from "./pages/Model";
+import { Treasury } from "./pages/Treasury";
 import { Weekly, WeeklyPage } from "./pages/Weekly";
 import { ReferralJoin } from "./components/referral";
 
 const NAV = [
-  ["/", "Fight card"], ["/markets", "Markets"], ["/weekly", "Weekly"], ["/records", "Records"], ["/leaderboard", "Leaderboard"], ["/results", "Results"], ["/portfolio", "My bets"], ["/docs", "Docs"],
+  ["/", "Fight card"], ["/markets", "Markets"], ["/weekly", "Weekly"], ["/records", "Records"], ["/leaderboard", "Leaderboard"], ["/results", "Results"], ["/portfolio", "My bets"], ["/treasury", "Treasury"], ["/docs", "Docs"],
 ] as const;
 
 function Header() {
@@ -125,6 +126,7 @@ export function App() {
                   <Route path="/results" element={<Results />} />
                   <Route path="/verify/:id" element={<Verify />} />
                   <Route path="/model/:key" element={<ModelPage />} />
+                  <Route path="/treasury" element={<Treasury />} />
                   <Route path="/weekly" element={<Weekly />} />
                   <Route path="/weekly/:id" element={<WeeklyPage />} />
                   <Route path="/docs" element={<Docs />} />

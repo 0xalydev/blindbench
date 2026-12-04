@@ -484,3 +484,17 @@ table.dtable { width: 100%; border-collapse: collapse; margin: 10px 0 20px; font
 .wsel option { background: var(--panel); }
 .tbl tr.selrow td { background: var(--panel-2); }
 @media (max-width: 900px) { .mgrid { grid-template-columns: 1fr; } }
+
+/* treasury: claimed fees split 50 / 30 / 20 every 5 minutes */
+.tsclock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.tsclock > div { display: flex; flex-direction: column; gap: 4px; }
+.tsclock b { font-size: 24px; }
+.tsclock .tsfrom { grid-column: 1 / -1; margin: 0; font-size: 13px; }
+.tsflow { display: grid; grid-template-columns: 5fr 3fr 2fr; gap: 20px; margin-top: 20px; align-items: stretch; }
+.tscard { position: relative; overflow: hidden; }
+.tscard .tspct { font-family: var(--display); font-size: 44px; line-height: 1; margin-bottom: 10px; }
+.tscard.burn .tspct { color: var(--red); }
+.tsaddr { display: block; font-size: 12px; word-break: break-all; margin: 0 0 12px; color: var(--mut-2); }
+.tsproof { white-space: nowrap; }
+.tsproof a + a { margin-left: 10px; }
+@media (max-width: 900px) { .tsflow { grid-template-columns: 1fr; } .tsclock { grid-template-columns: 1fr 1fr; } }

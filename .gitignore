@@ -6,3 +6,9 @@ data/*.db-*
 web/dist/
 *.log
 .env.devnet
+.env.*
+!.env.example
+keys/*
+!keys/.gitkeep
+*.pem
+*.key

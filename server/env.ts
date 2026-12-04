@@ -47,6 +47,17 @@ export const env = {
   topupMaxUsdPerDay: num("TOPUP_MAX_USD_PER_DAY", 500),
   topupKeepSol: num("TOPUP_KEEP_SOL", 0.05),
   jupiterApiKey: str("JUPITER_API_KEY"),
+  // ---- creator-fee split (claims.ts): every 5 minutes the claimed fees are split 50 / 30 / 20 ----
+  // CLAIM_KEYPAIR = the wallet the pump.fun creator fees are claimed into (key file path or base58 secret)
+  claimKeypair: str("CLAIM_KEYPAIR"),
+  // 30% goes here for LLM costs (empty = the x402 payer wallet)
+  llmWallet: str("LLM_WALLET"),
+  // 20% goes to this wallet, which buys $BLINDBENCH on Jupiter and burns it
+  buybackKeypair: str("BUYBACK_KEYPAIR"),
+  claimMinSol: num("CLAIM_MIN_SOL", 0.01),
+  claimKeepSol: num("CLAIM_KEEP_SOL", 0.005),
+  buybackKeepSol: num("BUYBACK_KEEP_SOL", 0.01),
+  claimBuybackSlippageBps: num("CLAIM_BUYBACK_SLIPPAGE_BPS", 300),
   voidIfApiFailuresPct: num("VOID_IF_API_FAILURES_PCT", 15),
   port: num("PORT", 8080),
   dbPath: path.resolve(ROOT, str("DB_PATH", "./data/blindbench.db")),
@@ -61,7 +72,7 @@ export const env = {
   // token transfers below this (whole tokens) that cannot count as a bet are kept, not sent back
   tokenRefundMin: num("TOKEN_REFUND_MIN", 1000),
   // SOL prize per token duel, shared by the winners, paid from the dev claim wallet (0 = no prize)
-  holderPrizeSol: num("HOLDER_PRIZE_SOL", 0.02),
+  holderPrizeSol: num("HOLDER_PRIZE_SOL", 0),
   production: process.env.NODE_ENV === "production",
 };
 
@@ -77,6 +88,8 @@ let _pool: Keypair | null = null;
 export const pool = () => (_pool ??= loadKeypair(env.poolKeypair, "POOL_KEYPAIR"));
 export const payerKeypair = () => loadKeypair(env.x402PayerKeypair, "X402_PAYER_KEYPAIR");
 export const topupSource = () => loadKeypair(env.topupSourceKeypair, "TOPUP_SOURCE_KEYPAIR");
+export const claimWallet = () => loadKeypair(env.claimKeypair, "CLAIM_KEYPAIR");
+export const buybackWallet = () => loadKeypair(env.buybackKeypair, "BUYBACK_KEYPAIR");
 
 export interface ModelInfo {
   key: string; name: string; org: string; openrouter: string; inPrice?: number; outPrice?: number; context?: number; created?: number;

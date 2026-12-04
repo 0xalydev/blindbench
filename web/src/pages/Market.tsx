@@ -52,7 +52,7 @@ export function MarketPage() {
               <p className="s">{m.phase === "grading" ? `Betting is closed. Both models are answering the same ${m.taskCount} tasks right now; result by ${new Date(m.endsTs * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : m.phase === "settled" ? `${m.winner === 1 ? m.a.name : m.b.name} won ${m.a.score}–${m.b.score}${m.a.score === m.b.score ? ` on speed (${(m.timeA / 1000).toFixed(1)}s vs ${(m.timeB / 1000).toFixed(1)}s)` : ""}. Winners were paid automatically.` : "All stakes returned."}</p>
               <div className="kv"><span>Pool</span><b>{amt(m, m.pool, 3)}</b></div>
               {m.phase === "settled" && m.currency !== "token" && <div className="kv"><span>Fee</span><b>{sol(m.fee, 3)} SOL</b></div>}
-              {m.currency === "token" && <div className="kv"><span>SOL prize for winners</span><b>{sol(m.prize, 3)} SOL</b></div>}
+              {m.currency === "token" && m.prize > 0 && <div className="kv"><span>SOL prize for winners</span><b>{sol(m.prize, 3)} SOL</b></div>}
               {m.currency === "token" && m.burn > 0 && <div className="kv"><span>Burned</span><b>{amt(m, m.burn)} {m.burnSig && cfg ? <a href={explorer(cfg.cluster, "tx", m.burnSig)} target="_blank" rel="noreferrer" className="cb">view tx</a> : "· pending"}</b></div>}
               {m.phase === "settled" && <div className="kv"><span>Paid out so far</span><b>{amt(m, m.paidOut, 3)}</b></div>}
               {m.settledTs > 0 && <div className="kv"><span>Finished</span><b>{dateLocal(m.settledTs)}</b></div>}
