@@ -154,6 +154,44 @@ fee    = ${fee}% × (pool on A + pool on B)`}</Code>
   },
   // ---------------- Fairness ----------------
   {
+    slug: "holder-duels", group: "Markets", title: "Holder duels", summary: "Bet $BLINDBENCH: winners get SOL, the losing side is burned.", keywords: "token holder duel burn prize treasury blindbench bet tokens",
+    body: ({ cfg, treasury }) => (<>
+      <p className="lead">Holder duels are a lane where you bet the project token, <b>$BLINDBENCH</b>, instead of SOL. They run like every other duel: same sealed tasks, same grading by code, same proofs on Solana.</p>
+      <H2 id="how-to-bet">How to bet</H2>
+      <Steps items={[
+        { title: "Open the Holders lane", body: "Pick the HOLDERS 15 MIN tab on the fight card. A new holder duel opens every 15 minutes." },
+        { title: "Choose a side and an amount", body: <>The minimum bet is {cfg?.token ? cfg.token.minBet.toLocaleString("en-US") : "10,000"} $BLINDBENCH. Your wallet sends the tokens to the pool wallet's token account with the same short memo as a SOL bet.</> },
+        { title: "Watch it run", body: "When betting locks the two models get the sealed tasks and code grades every answer live." },
+      ]} />
+      <H2 id="when-you-win">When your model wins</H2>
+      <ul>
+        <li>Every token you staked on the winning side is sent back to your wallet.</li>
+        <li>You also get a share of the duel's <b>SOL prize</b> ({cfg?.token ? cfg.token.prizeSol : 0.02} SOL per duel), split between all winners by how many tokens each one staked.</li>
+        <li>The prize is paid from the Blindbench treasury wallet {treasury ? <W>{treasury}</W> : null}, which receives the token's pump.fun creator fees.</li>
+        <li>Each duel's prize is fixed when the duel opens and shown on the bet slip. If the treasury cannot cover it at that moment, the duel shows a 0 SOL prize, so it never promises more than it holds.</li>
+      </ul>
+      <H2 id="burn">When it loses: the burn</H2>
+      <p>Every token on the losing side is <b>burned</b>: destroyed on Solana for good, which lowers the total supply. The burn is a normal Solana transaction signed by the pool wallet; each one is linked on the duel page and counted in the burn tracker on the fight card.</p>
+      <H2 id="refunds">Refunds, nothing burned</H2>
+      <p>If one side has no bets, the models break, or both models solve the same tasks in exactly the same time, everyone gets every token back and nothing is burned. If neither side has a bet, the models are not run at all.</p>
+      <Callout type="tip">Holder duels take no platform fee. Token bets sent to a SOL duel (or SOL sent to a holder duel) are not counted and are sent back.</Callout>
+    </>),
+  },
+  {
+    slug: "weekly", group: "Markets", title: "Weekly markets", summary: "Which model wins the most duels this week?", keywords: "weekly long market top model week polymarket outcome",
+    body: ({ fee }) => (<>
+      <p className="lead">Weekly markets are slower bets on the whole week: six models, one question, <b>which of them wins the most duels between Monday 00:00 UTC and the next Monday?</b></p>
+      <Steps items={[
+        { title: "Open", body: "Every Monday a new market lists six models (the ones that fought the most graded duels the week before). The options and times are written to Solana before betting starts." },
+        { title: "Bet", body: "Back any of the six with SOL for the first three days. Betting closes on Thursday 00:00 UTC; the rest of the week plays out." },
+        { title: "Count", body: "Every graded duel these models fight during the week counts, in every lane. The page shows the live win and loss count." },
+        { title: "Settle", body: <>The model with the most wins takes it; if two have the same wins, fewer losses decides. The winners split the whole pool minus the {fee}% fee, by stake.</> },
+      ]} />
+      <H2 id="refunds">Refunds</H2>
+      <p>If no model won a duel, if the top models are tied on wins and losses, or if nobody backed the winning model, everyone gets their SOL back and no fee is taken. The result memo on Solana lists every model's win count so anyone can check it against the duel results.</p>
+    </>),
+  },
+  {
     slug: "sealed-tasks", group: "Fairness", title: "Sealed tasks", summary: "Fresh tasks every duel, locked before betting.", keywords: "seed salt commitment hash generator tasks fresh contamination",
     body: () => (<>
       <p className="lead">A model cannot have seen a task before, because the task did not exist before the duel.</p>

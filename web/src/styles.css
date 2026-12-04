@@ -457,3 +457,30 @@ table.dtable { width: 100%; border-collapse: collapse; margin: 10px 0 20px; font
 .invite { margin-top: 22px; }
 .invite-row { display: flex; gap: 10px; }
 .invite-row input { flex: 1; min-width: 0; background: var(--panel-2); border: 1px solid var(--line); border-radius: 8px; color: #fff; padding: 9px 12px; font-size: 13px; }
+
+/* burn tracker */
+.burnbox { margin-top: 22px; }
+.burnhead > div { display: flex; flex-direction: column; gap: 4px; margin-bottom: 14px; }
+.burnhead b { font-family: var(--display); font-size: 30px; color: var(--red); letter-spacing: 0.3px; }
+.burnlist { list-style: none; margin: 0; padding: 0; }
+.burnlist li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; gap: 14px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.burnlist li a:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 640px) { .burnlist li { grid-template-columns: minmax(0, 1fr) auto; } .burnlist li > :nth-child(3) { display: none; } }
+
+/* model profile + weekly */
+.mlink { color: inherit; text-decoration: none; }
+.mlink:hover { text-decoration: underline; text-underline-offset: 3px; }
+.mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; margin-top: 24px; }
+.mgrid + .section { margin-top: 22px; }
+.mstats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 12px; margin-top: 12px; }
+.mstats div { display: flex; flex-direction: column; gap: 3px; }
+.mstats span { color: var(--mut); font-size: 12px; }
+.mstats b { font-family: var(--mono); font-size: 18px; }
+.mstatus.working { color: var(--b); } .mstatus.paused, .mstatus.not-answering { color: var(--red); }
+.weeklist { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; margin-top: 24px; }
+.weekcard { color: inherit; text-decoration: none; display: block; }
+.weekcard:hover { border-color: var(--line-2); }
+.wsel { width: 100%; background: transparent; color: var(--text); border: 0; font: inherit; font-weight: 600; padding: 2px 0; }
+.wsel option { background: var(--panel); }
+.tbl tr.selrow td { background: var(--panel-2); }
+@media (max-width: 900px) { .mgrid { grid-template-columns: 1fr; } }

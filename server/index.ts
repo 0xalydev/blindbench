@@ -35,6 +35,7 @@ async function main() {
   if (env.lanes) startLanes();
   startRunner();
   startPayouts();
+  { const { startLong } = await import("./long.ts"); startLong(); }
   startRewards();
   // models are paid with OpenRouter API key (if set) or with x402 from the payer wallet
   if (env.openrouterApiKey) {

@@ -37,7 +37,7 @@ test("memo formats round-trip", () => {
 });
 
 test("reading a bet transaction", () => {
-  assert.deepEqual(B.readBetTx(tx({ memos: ["bb1 bet 3 A"] }), POOL), { from: "U", lamports: L, asset: "sol", src: null, bet: { marketId: 3, side: 1 }, problem: null });
+  assert.deepEqual(B.readBetTx(tx({ memos: ["bb1 bet 3 A"] }), POOL), { from: "U", lamports: L, asset: "sol", src: null, bet: { marketId: 3, side: 1 }, long: null, problem: null });
   assert.equal(B.readBetTx(tx({ memos: ["bb1 bet 3 A"], err: { x: 1 } }), POOL), null); // failed tx moved nothing
   assert.equal(B.readBetTx(tx({ to: "someone-else" }), POOL), null); // not money in
   assert.equal(B.readBetTx(tx({}), POOL)!.problem, "no bet memo (which duel and side?)");
@@ -106,7 +106,7 @@ const ttx = (o: { owner?: string; src?: string; amount?: number; memos?: string[
 
 test("reading a token bet", () => {
   const tok = { account: POOLTOK };
-  assert.deepEqual(B.readBetTx(ttx({ memos: ["bb1 bet 5 B"] }), POOL, tok), { from: "H", lamports: 50_000 * T, asset: "token", src: "SRC", bet: { marketId: 5, side: 2 }, problem: null });
+  assert.deepEqual(B.readBetTx(ttx({ memos: ["bb1 bet 5 B"] }), POOL, tok), { from: "H", lamports: 50_000 * T, asset: "token", src: "SRC", bet: { marketId: 5, side: 2 }, long: null, problem: null });
   assert.equal(B.readBetTx(ttx({ memos: ["bb1 bet 5 B"] }), POOL, null), null); // token bets off: not money in
   assert.equal(B.readBetTx(ttx({ to: "other", memos: ["bb1 bet 5 B"] }), POOL, tok), null);
   assert.equal(B.readBetTx(ttx({ memos: ["bb1 bet 5 B"], withSol: true }), POOL, tok)!.problem, "SOL and tokens in one transaction");
@@ -143,4 +143,31 @@ test("holder duel payouts: tokens back + SOL prize to winners, losers burned", (
   const shares = [30, 70, 50].map((x) => tokenPayout(S.SETTLED, P.SIDE_A, 150, 10, 0.02 * L, x, 0).prize);
   assert.ok(shares.reduce((a, b) => a + b, 0) <= 0.02 * L);
   TK.setTokenInfo(null);
+});
+
+// ---------------- weekly long markets ----------------
+test("weekly market: bets, winner and payouts", async () => {
+  const LG = await import("../server/long.ts");
+  const t = now();
+  db.prepare("INSERT INTO long_markets (id, kind, title, options, open_ts, lock_ts, end_ts, status, onchain) VALUES (900, 'weekly_top', 't', ?, ?, ?, ?, 0, 1)")
+    .run(JSON.stringify(["x", "y", "z"]), t - 100, t + 1000, t + 5000);
+  const r = B.readBetTx(tx({ from: "L1", lamports: 2 * L, memos: ["bb1 long 900 1"] }), POOL)!;
+  assert.deepEqual(r.long, { marketId: 900, option: 1 });
+  assert.equal(r.bet, null);
+  assert.equal(B.applyBet("l1", r, t, 1), "ok");
+  assert.equal(B.applyBet("l2", B.readBetTx(tx({ from: "L2", lamports: L, memos: ["bb1 long 900 2"] }), POOL)!, t, 1), "ok");
+  assert.equal(B.applyBet("l3", B.readBetTx(tx({ from: "L3", lamports: L, memos: ["bb1 long 900 7"] }), POOL)!, t, 1), "refund"); // no option 7
+  assert.equal(B.applyBet("l4", B.readBetTx(tx({ from: "L3", lamports: L, memos: ["bb1 long 900 1"] }), POOL)!, t + 1000, 1), "refund"); // after lock
+  assert.equal(B.applyBet("l5", B.readBetTx(tx({ from: "L3", lamports: L, memos: ["bb1 long 900 1", "bb1 bet 1 A"] }), POOL)!, t, 1), "refund"); // two memos
+  assert.deepEqual(db.prepare("SELECT user, option, amount FROM long_positions WHERE market_id = 900 ORDER BY user").all(), [{ user: "L1", option: 1, amount: 2 * L }, { user: "L2", option: 2, amount: L }]);
+  // most wins takes it; tie on wins -> fewer losses; still tied or no wins -> refund
+  assert.equal(P.longWinner([3, 5, 1], [2, 2, 0]), 1);
+  assert.equal(P.longWinner([5, 5, 1], [3, 2, 0]), 1);
+  assert.equal(P.longWinner([5, 5, 1], [2, 2, 0]), null);
+  assert.equal(P.longWinner([0, 0, 0], [1, 1, 1]), null);
+  // parimutuel: winners share pool - fee
+  const totals = [0, 2 * L, L], fee = 0.09 * L;
+  assert.equal(LG.longPayout(P.STATUS.SETTLED, 1, totals, fee, 1, 2 * L), 3 * L - fee);
+  assert.equal(LG.longPayout(P.STATUS.SETTLED, 1, totals, fee, 2, L), 0);
+  assert.equal(LG.longPayout(P.STATUS.VOIDED, -1, totals, 0, 2, L), L);
 });

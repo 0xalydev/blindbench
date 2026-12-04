@@ -21,7 +21,7 @@ export function Records() {
               {data.map((r, i) => (
                 <tr key={r.key}>
                   <td className="mono mut">{i + 1}</td>
-                  <td><span className="nm">{r.name}</span><div className="mut" style={{ fontSize: 12 }}>{r.org}</div></td>
+                  <td><Link to={`/model/${r.key}`} className="nm mlink">{r.name}</Link><div className="mut" style={{ fontSize: 12 }}>{r.org}</div></td>
                   <td className="r mono">{r.duels}</td>
                   <td className="r mono">{r.wins}-{r.losses}-{r.draws}</td>
                   <td className="r mono">{pct(r.winRate)}</td>

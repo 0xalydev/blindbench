@@ -4,6 +4,7 @@ import { useLive, type Activity, type LaneView } from "../lib/api";
 import { useConfig } from "../lib/ctx";
 import { ActivityFeed, BetSlip, Countdown, LivePanel, Poster, ResultsRibbon, StatsStrip } from "../components/fight";
 import { timeLocal } from "../lib/format";
+import { BurnTracker } from "../components/burns";
 
 export function Home() {
   const [params, setParams] = useSearchParams();
@@ -55,6 +56,7 @@ export function Home() {
           {m && <BetSlip m={m} side={side} setSide={setSide} />}
         </div>
       </div>
+      <BurnTracker />
       <StatsStrip s={data.stats} />
     </div>
   );

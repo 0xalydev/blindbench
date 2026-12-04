@@ -100,3 +100,27 @@ export function explainError(e: unknown): string {
   if (/insufficient/i.test(s)) return "Not enough SOL in your wallet";
   return s.length > 160 ? s.slice(0, 160) + "…" : s;
 }
+
+// ---------------- weekly long markets ("which model wins the most duels this week?") ----------------
+// bet:     "bb1 long <marketId> <option>"                         (sent by the bettor with the SOL)
+// open:    "bb1 lopen <id> <lockTs> <endTs> <key1,key2,...>"       (pool wallet, before betting)
+// result:  "bb1 lresult <id> <winnerOption|void> <wins1,wins2,...>" (pool wallet, after the week ends)
+export const longBetMemo = (marketId: number, option: number) => `bb1 long ${marketId} ${option}`;
+export function parseLongBetMemo(s: string): { marketId: number; option: number } | null {
+  const m = /^bb1 long (\d{1,12}) (\d{1,2})$/.exec(s.trim());
+  return m ? { marketId: +m[1], option: +m[2] } : null;
+}
+export const longOpenMemo = (id: number, lockTs: number, endTs: number, keys: string[]) => `bb1 lopen ${id} ${lockTs} ${endTs} ${keys.join(",")}`;
+export const longResultMemo = (id: number, winner: number | null, wins: number[]) => `bb1 lresult ${id} ${winner === null ? "void" : winner} ${wins.join(",")}`;
+
+/** Weekly market winner: the option with the most duel wins; ties broken by fewer losses; otherwise null (refund). Pure. */
+export function longWinner(wins: number[], losses: number[]): number | null {
+  let best = -1;
+  for (let i = 0; i < wins.length; i++) {
+    if (wins[i] <= 0) continue;
+    if (best < 0 || wins[i] > wins[best] || (wins[i] === wins[best] && losses[i] < losses[best])) best = i;
+  }
+  if (best < 0) return null;
+  const tied = wins.some((w, i) => i !== best && w === wins[best] && losses[i] === losses[best]);
+  return tied ? null : best;
+}

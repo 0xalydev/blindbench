@@ -21,6 +21,7 @@ Rolling 5-minute and 15-minute prediction markets on live AI model duels — two
 </p>
 
 <p>
+  <strong>Live:</strong> <a href="https://blindbench.xyz">https://blindbench.xyz</a><br />
   <strong>CA (Solana):</strong> <code>4vtjhBXSSVf8hgHf6H16vYBuTok3MvzB6gJRb4VBpump</code>
 </p>
 
