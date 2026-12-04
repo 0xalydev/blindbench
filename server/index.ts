@@ -23,6 +23,14 @@ async function main() {
     log("boot", `pool wallet ${h.pool} holds ${sol(h.balance)} SOL, owes ${sol(h.owed)} SOL, spare ${sol(h.spare)} SOL`);
     if (h.spare < h.reserveTarget) log("boot", `WARNING: keep at least ${sol(h.reserveTarget)} SOL spare in the pool wallet for network fees (send it from the treasury wallet or a POOL_FUNDERS wallet)`);
   } catch (e) { log("boot", `pool wallet balance check failed: ${(e as Error).message}`); }
+  if (env.tokenCa) {
+    try {
+      const { ensurePoolTokenAccount, tokenInfo } = await import("./token.ts");
+      const t = await tokenInfo();
+      const acct = await ensurePoolTokenAccount();
+      log("boot", `holder duels on: token ${env.tokenCa} (${t?.decimals} decimals), pool token account ${acct}, prize ${env.holderPrizeSol} SOL per duel, min bet ${env.tokenMinBet} tokens`);
+    } catch (e) { log("boot", `holder duels off: ${(e as Error).message}`); }
+  }
   startBetScanner();
   if (env.lanes) startLanes();
   startRunner();

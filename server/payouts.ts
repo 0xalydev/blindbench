@@ -7,6 +7,7 @@ import { env, pool } from "./env.ts";
 import { connection } from "./chain.ts";
 import { announce, log } from "./bus.ts";
 import { PER_TX, resolvePending, sendTransfers } from "./transfers.ts";
+import { burnIx, prizeWallet, tokenInfoSync, tokenRefundIxs, tokenSendIxs } from "./token.ts";
 
 const FLOOR = 2_000_000; // 0.002 SOL kept for rent + fees
 let busy = false;
@@ -42,7 +43,7 @@ export async function payoutTick() {
 
     // 1) winners and refunds of finished duels
     const due = (await sendable((db.prepare(`SELECT p.market_id, p.user, p.payout FROM positions p JOIN markets m ON m.id = p.market_id
-      WHERE m.status != 0 AND p.claimed = 0 AND p.payout > 0 AND p.payout_tx IS NULL ORDER BY p.market_id LIMIT ?`).all(PER_TX * 4) as { market_id: number; user: string; payout: number }[])
+      WHERE m.status != 0 AND m.currency != 'token' AND p.claimed = 0 AND p.payout > 0 AND p.payout_tx IS NULL ORDER BY p.market_id LIMIT ?`).all(PER_TX * 4) as { market_id: number; user: string; payout: number }[])
       .map((x) => ({ ...x, to: x.user, lamports: x.payout }))));
     for (let i = 0; i < due.length; i += PER_TX) {
       const batch = due.slice(i, i + PER_TX);
@@ -57,7 +58,7 @@ export async function payoutTick() {
     }
 
     // 2) transfers that could not count as bets go back to their sender
-    const refunds = await sendable((db.prepare("SELECT sig, user, amount FROM bets WHERE status = 'refund' AND refund_tx IS NULL ORDER BY ts LIMIT ?").all(PER_TX * 2) as { sig: string; user: string; amount: number }[])
+    const refunds = await sendable((db.prepare("SELECT sig, user, amount FROM bets WHERE status = 'refund' AND asset != 'token' AND refund_tx IS NULL ORDER BY ts LIMIT ?").all(PER_TX * 2) as { sig: string; user: string; amount: number }[])
       .map((x) => ({ ...x, to: x.user, lamports: x.amount })));
     for (let i = 0; i < refunds.length; i += PER_TX) {
       const batch = refunds.slice(i, i + PER_TX);
@@ -86,9 +87,14 @@ export async function payoutTick() {
       }
     }
 
-    // a finished duel is closed once every position and its fee are paid
+    // 4) holder duels: tokens back to winners / refunds, the losing side burned, SOL prizes from the dev claim wallet
+    if (await tokenTick()) sent = true;
+
+    // a finished duel is closed once every position, its fee, its burn and its prizes are paid
     if (db.prepare(`UPDATE markets SET closed = 1 WHERE status != 0 AND closed = 0
       AND NOT EXISTS (SELECT 1 FROM positions p WHERE p.market_id = markets.id AND p.claimed = 0)
+      AND NOT EXISTS (SELECT 1 FROM positions p WHERE p.market_id = markets.id AND p.prize > 0 AND p.prize_sig IS NULL)
+      AND (burn = 0 OR burn_sig IS NOT NULL)
       AND (status = 2 OR fee = 0 OR fee_sig IS NOT NULL OR ? = '')`).run(env.treasury).changes) sent = true;
   } catch (e) {
     log("payout", (e as Error).message.slice(0, 200));
@@ -96,6 +102,73 @@ export async function payoutTick() {
     busy = false;
     if (sent) announce("payouts");
   }
+}
+
+const TOKEN_PER_TX = 4; // each recipient may need its token account created, so fewer per transaction
+const SOL_PER_TOKEN_TX = 3_000_000; // pool SOL kept for fees + a possible token account (~0.002 SOL rent)
+
+async function tokenTick(): Promise<boolean> {
+  const t = tokenInfoSync();
+  if (!t) return false;
+  let sent = false;
+  // a) tokens back: winners' stakes and refunds of voided holder duels
+  const due = db.prepare(`SELECT p.market_id, p.user, p.payout FROM positions p JOIN markets m ON m.id = p.market_id
+    WHERE m.status != 0 AND m.currency = 'token' AND p.claimed = 0 AND p.payout > 0 AND p.payout_tx IS NULL ORDER BY p.market_id LIMIT ?`).all(TOKEN_PER_TX * 3) as { market_id: number; user: string; payout: number }[];
+  for (let i = 0; i < due.length; i += TOKEN_PER_TX) {
+    const batch = due.slice(i, i + TOKEN_PER_TX);
+    const have = await spendable();
+    if (have < SOL_PER_TOKEN_TX * batch.length) { short("token payouts (network fees)", SOL_PER_TOKEN_TX * batch.length, have); break; }
+    const r = await sendTransfers("token_payout", (id) => {
+      const mark = db.prepare("UPDATE positions SET payout_tx = ? WHERE market_id = ? AND user = ? AND payout_tx IS NULL AND claimed = 0");
+      for (const b of batch) mark.run(id, b.market_id, b.user);
+      return (db.prepare("SELECT user AS t, payout AS l FROM positions WHERE payout_tx = ?").all(id) as { t: string; l: number }[]).map((x) => ({ to: x.t, lamports: x.l }));
+    }, { build: (items) => tokenSendIxs(items.map((x) => ({ to: x.to, amount: x.lamports })), t), unitsPerItem: 80_000 });
+    if (r) { sent = true; log("payout", `${r.ok ? "returned" : "pending"} tokens to ${batch.length} holder(s) ${r.sig}`); }
+  }
+  // b) token transfers that could not count as bets go back to the token account they came from
+  const refunds = db.prepare("SELECT sig, src, amount FROM bets WHERE status = 'refund' AND asset = 'token' AND refund_tx IS NULL AND src IS NOT NULL ORDER BY ts LIMIT ?").all(TOKEN_PER_TX * 2) as { sig: string; src: string; amount: number }[];
+  for (let i = 0; i < refunds.length; i += TOKEN_PER_TX) {
+    const batch = refunds.slice(i, i + TOKEN_PER_TX);
+    if ((await spendable()) < 1_000_000) break;
+    const r = await sendTransfers("token_refund", (id) => {
+      const mark = db.prepare("UPDATE bets SET refund_tx = ? WHERE sig = ? AND status = 'refund' AND refund_tx IS NULL");
+      for (const b of batch) mark.run(id, b.sig);
+      return (db.prepare("SELECT src AS t, amount AS l FROM bets WHERE refund_tx = ?").all(id) as { t: string; l: number }[]).map((x) => ({ to: x.t, lamports: x.l }));
+    }, { build: (items) => tokenRefundIxs(items.map((x) => ({ to: x.to, amount: x.lamports })), t), unitsPerItem: 15_000 });
+    if (r) { sent = true; log("payout", `${r.ok ? "refunded" : "pending"} ${batch.length} token transfer(s) ${r.sig}`); }
+  }
+  // c) burn the losing side of settled holder duels (one burn for all that are due)
+  const burns = db.prepare("SELECT id FROM markets WHERE currency = 'token' AND status = 1 AND burn > 0 AND burn_sig IS NULL AND burn_tx IS NULL LIMIT 50").all() as { id: number }[];
+  if (burns.length && (await spendable()) >= 1_000_000) {
+    const r = await sendTransfers("burn", (id) => {
+      const mark = db.prepare("UPDATE markets SET burn_tx = ? WHERE id = ? AND burn_sig IS NULL AND burn_tx IS NULL");
+      for (const b of burns) mark.run(id, b.id);
+      const total = (db.prepare("SELECT COALESCE(SUM(burn), 0) AS v FROM markets WHERE burn_tx = ?").get(id) as { v: number }).v;
+      return [{ to: "burn", lamports: total }];
+    }, { build: (items) => [burnIx(items[0].lamports, t)], unitsPerItem: 20_000 });
+    if (r) { sent = true; log("payout", `${r.ok ? "burned" : "pending burn of"} ${(r.lamports / 10 ** t.decimals).toFixed(0)} tokens from ${burns.length} duel(s) ${r.sig}`); }
+  }
+  // d) SOL prizes to the winners, from the dev claim wallet
+  const prizes = await sendable((db.prepare(`SELECT p.market_id, p.user, p.prize FROM positions p JOIN markets m ON m.id = p.market_id
+    WHERE m.currency = 'token' AND m.status = 1 AND p.prize > 0 AND p.prize_sig IS NULL AND p.prize_tx IS NULL ORDER BY p.market_id LIMIT ?`).all(PER_TX * 2) as { market_id: number; user: string; prize: number }[])
+    .map((x) => ({ ...x, to: x.user, lamports: x.prize })));
+  if (prizes.length) {
+    let signer;
+    try { signer = prizeWallet(); } catch { return sent; }
+    for (let i = 0; i < prizes.length; i += PER_TX) {
+      const batch = prizes.slice(i, i + PER_TX);
+      const need = batch.reduce((s, b) => s + b.prize, 0) + 10_000;
+      const bal = await connection.getBalance(signer.publicKey);
+      if (bal - need < FLOOR) { short("holder prizes (dev claim wallet)", need, bal - FLOOR); break; }
+      const r = await sendTransfers("prize", (id) => {
+        const mark = db.prepare("UPDATE positions SET prize_tx = ? WHERE market_id = ? AND user = ? AND prize_tx IS NULL AND prize_sig IS NULL");
+        for (const b of batch) mark.run(id, b.market_id, b.user);
+        return (db.prepare("SELECT user AS t, prize AS l FROM positions WHERE prize_tx = ?").all(id) as { t: string; l: number }[]).map((x) => ({ to: x.t, lamports: x.l }));
+      }, { signer });
+      if (r) { sent = true; log("payout", `${r.ok ? "paid" : "pending"} holder prizes ${(r.lamports / 1e9).toFixed(4)} SOL to ${batch.length} winner(s) ${r.sig}`); }
+    }
+  }
+  return sent;
 }
 
 export function startPayouts() {

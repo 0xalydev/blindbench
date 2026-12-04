@@ -6,6 +6,8 @@ export interface Market {
   commitment: string; openTs: number; lockTs: number; taskCount: number; status: number; winner: number; fee: number; feeBps: number;
   settledTs: number; paidOut: number; runState: string; runError: string | null; settleSig: string | null; createSig: string | null; seed: string | null; salt: string | null;
   priceA: number; duration: number; lane: string; endsTs: number; timeA: number; timeB: number; closed: boolean; closeSig: string | null;
+  /** "token" = holder duel: amounts are token base units, winners share `prize` lamports, losing tokens are burned */
+  currency: "sol" | "token"; prize: number; burn: number; burnSig: string | null;
 }
 export interface Record_ { key: string; name: string; org: string; duels: number; wins: number; losses: number; draws: number; winRate: number | null; avgSolved: number | null; solvedRate: number | null; passRate: Record<string, number | null>; avgLatencyMs: number | null; last: string[] }
 export interface Round { a: number; b: number; kind: string; n: number }
@@ -14,7 +16,7 @@ export interface LaneInfo { key: string; label: string; minutes: number; tasks: 
 export interface LiveTask { id: string; kind: string; title: string; a: "pass" | "fail" | "slow" | "api" | "wait"; b: "pass" | "fail" | "slow" | "api" | "wait" }
 export interface LaneResult { id: number; a: string; b: string; winner: number; scoreA: number; scoreB: number; lockTs: number; pool: number }
 export interface LaneView { lanes: LaneInfo[]; lane: string; trading: Market | null; next: Market | null; live: Market | null; liveTasks: LiveTask[] | null; tape: { a: Record_; b: Record_ } | null; results: LaneResult[]; stats: Stats }
-export interface Activity { id: number; marketId: number; user: string; side: number; amount: number; ts: number; model: string }
+export interface Activity { id: number; marketId: number; user: string; side: number; amount: number; currency?: "sol" | "token"; ts: number; model: string }
 export interface Holder { user: string; amount: number }
 export interface SeriesItem { id: number; lockTs: number; endsTs: number; phase: Market["phase"]; winner: string | null }
 export interface CommentRow { id: number; user: string; body: string; ts: number; holdA: number; holdB: number }
@@ -32,7 +34,8 @@ export interface RewardsView {
 }
 export interface TaskRow { id: string; kind: string; title: string; prompt: string; a: TaskResult | null; b: TaskResult | null }
 export interface TaskResult { passed: boolean; detail: string; output: string; extracted: string; latencyMs: number; apiError: string | null }
-export interface SiteConfig { cluster: string; pool: string; feeBps: number; minBet: number; paused: boolean; treasury: string; tokenCa?: string; models: { key: string; name: string; org: string }[] }
+export interface TokenConfig { mint: string; program: string; decimals: number; poolAccount: string; minBet: number; prizeSol: number; symbol: string }
+export interface SiteConfig { cluster: string; pool: string; feeBps: number; minBet: number; paused: boolean; treasury: string; tokenCa?: string; token?: TokenConfig | null; models: { key: string; name: string; org: string }[] }
 export interface PortfolioRow { market: Market; amountA: number; amountB: number; stake: number; payout: number | null; claimed: boolean; onchain: boolean; claimSig: string | null; pnl: number | null; potentialA: number; potentialB: number }
 export interface LeaderRow { user: string; volume: number; pnl: number; bets: number; wins: number; losses: number }
 

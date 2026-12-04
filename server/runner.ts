@@ -4,7 +4,7 @@
 // as a memo signed by the pool wallet, and every position's payout is booked for payouts.ts to send.
 // The whole run must finish inside the lane window (5 or 15 minutes).
 import { db, getMarket, now, type MarketRow, type ResultRow } from "./db.ts";
-import { env, laneByMinutes, modelByKey } from "./env.ts";
+import { env, laneByMinutes, lanesConfig, modelByKey } from "./env.ts";
 import { sendMemo } from "./chain.ts";
 import { syncBets } from "./bets.ts";
 import { feeBps } from "./settings.ts";
@@ -23,20 +23,38 @@ export function decide(totalA: number, totalB: number, sa: number, sb: number, t
   return { status: STATUS.SETTLED as number, winner, fee: Number(feeFor(BigInt(totalA + totalB), bps)) };
 }
 
+/** Holder duel, one position: tokens sent back (all of them on a refund, the winning side's stake on a win)
+ *  and its share of the SOL prize (by tokens staked on the winning side). Losing-side tokens are burned. Pure. */
+export function tokenPayout(status: number, winner: number, totalA: number, totalB: number, prize: number, amountA: number, amountB: number) {
+  if (status === STATUS.VOIDED) return { tokens: amountA + amountB, prize: 0 };
+  if (status !== STATUS.SETTLED) return { tokens: 0, prize: 0 };
+  const [stake, side] = winner === SIDE_A ? [amountA, totalA] : [amountB, totalB];
+  if (!stake || !side) return { tokens: 0, prize: 0 };
+  return { tokens: stake, prize: Number((BigInt(prize) * BigInt(stake)) / BigInt(side)) };
+}
+
 /** Write the result memo, then book the final status and every position's payout in one DB transaction. */
 export async function finalize(id: number, sa: number, sb: number, ta: number, tb: number, broken: boolean, reason: string | null) {
   await syncBets(); // every bet that landed before the lock is booked
   const m = getMarket(id)!;
   if (m.status !== STATUS.OPEN) return m.status;
-  const d = decide(m.total_a, m.total_b, sa, sb, ta, tb, broken, feeBps());
+  const token = (m.currency ?? "sol") === "token";
+  // holder duels take no fee: the losing side's tokens are burned instead
+  const d = decide(m.total_a, m.total_b, sa, sb, ta, tb, broken, token ? 0 : feeBps());
+  const burn = token && d.status === STATUS.SETTLED ? (d.winner === SIDE_A ? m.total_b : m.total_a) : 0;
   const sig = await sendMemo(resultMemo({ id, status: d.status, winner: d.winner, scoreA: sa, scoreB: sb, timeA: ta, timeB: tb, seed: m.seed!, salt: m.salt! }), "result");
   const why = d.status === STATUS.SETTLED ? null : reason ?? (m.total_a === 0 || m.total_b === 0 ? "one side had no bets, everyone refunded" : "same tasks solved in the same time, everyone refunded");
   db.transaction(() => {
-    db.prepare(`UPDATE markets SET status = ?, winner = ?, fee = ?, settled_ts = ?, settle_sig = ?, run_state = ?, run_error = ?, score_a = ?, score_b = ?, time_a = ?, time_b = ? WHERE id = ?`)
-      .run(d.status, d.winner, d.fee, now(), sig, d.status === STATUS.SETTLED ? "settled" : "voided", why, sa, sb, ta, tb, id);
+    db.prepare(`UPDATE markets SET status = ?, winner = ?, fee = ?, settled_ts = ?, settle_sig = ?, run_state = ?, run_error = ?, score_a = ?, score_b = ?, time_a = ?, time_b = ?, burn = ? WHERE id = ?`)
+      .run(d.status, d.winner, d.fee, now(), sig, d.status === STATUS.SETTLED ? "settled" : "voided", why, sa, sb, ta, tb, burn, id);
     const ps = db.prepare("SELECT user, amount_a, amount_b FROM positions WHERE market_id = ?").all(id) as { user: string; amount_a: number; amount_b: number }[];
-    const set = db.prepare("UPDATE positions SET payout = ? WHERE market_id = ? AND user = ?");
-    for (const p of ps) set.run(Number(payoutFor(d.status, d.winner, BigInt(m.total_a), BigInt(m.total_b), BigInt(d.fee), BigInt(p.amount_a), BigInt(p.amount_b))), id, p.user);
+    const set = db.prepare("UPDATE positions SET payout = ?, prize = ? WHERE market_id = ? AND user = ?");
+    for (const p of ps) {
+      if (token) {
+        const r = tokenPayout(d.status, d.winner, m.total_a, m.total_b, m.prize ?? 0, p.amount_a, p.amount_b);
+        set.run(r.tokens, r.prize, id, p.user);
+      } else set.run(Number(payoutFor(d.status, d.winner, BigInt(m.total_a), BigInt(m.total_b), BigInt(d.fee), BigInt(p.amount_a), BigInt(p.amount_b))), 0, id, p.user);
+    }
   })();
   log("runner", `#${id} ${d.status === STATUS.SETTLED ? `settled, winner ${["", m.model_a, m.model_b][d.winner]}, fee ${(d.fee / 1e9).toFixed(4)} SOL` : `refunded (${why})`} ${sig}`);
   return d.status;
@@ -109,7 +127,8 @@ export async function runDuel(id: number) {
         return;
       }
     }
-    const lane = laneByMinutes(m.duration);
+    const laneKey = m.lane;
+    const lane = lanesConfig().lanes.find((l) => l.key === laneKey) ?? laneByMinutes(m.duration);
     const windowSec = m.duration * 60;
     // answers must be in before the window ends (keep ~20s for grading + settlement)
     const deadlineMs = Math.max(Date.now() + 30_000, (m.lock_ts + windowSec - 20) * 1000);

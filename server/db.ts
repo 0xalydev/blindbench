@@ -79,6 +79,17 @@ function ensureColumn(table: string, col: string, decl: string) {
 ensureColumn("positions", "payout_tx", "INTEGER");
 ensureColumn("markets", "fee_tx", "INTEGER");
 ensureColumn("markets", "fee_sig", "TEXT");
+// holder duels (bets in the project token)
+ensureColumn("markets", "currency", "TEXT DEFAULT 'sol'");
+ensureColumn("markets", "prize", "INTEGER DEFAULT 0");      // SOL prize (lamports) shared by the winners
+ensureColumn("markets", "burn", "INTEGER DEFAULT 0");       // tokens (base units) of the losing side to burn
+ensureColumn("markets", "burn_tx", "INTEGER");
+ensureColumn("markets", "burn_sig", "TEXT");
+ensureColumn("positions", "prize", "INTEGER DEFAULT 0");
+ensureColumn("positions", "prize_tx", "INTEGER");
+ensureColumn("positions", "prize_sig", "TEXT");
+ensureColumn("bets", "asset", "TEXT DEFAULT 'sol'");        // sol | token
+ensureColumn("bets", "src", "TEXT");                        // token account the tokens came from (refunds go back there)
 
 export interface MarketRow {
   id: number; pubkey: string; model_a: string; model_b: string; commitment: string; open_ts: number; lock_ts: number;
@@ -87,6 +98,7 @@ export interface MarketRow {
   seed: string | null; salt: string | null; run_state: string; run_error: string | null; create_sig: string | null; settle_sig: string | null; onchain: number; updated_ts: number;
   duration: number; lane: string | null; time_a: number; time_b: number; open_positions: number; closed: number; close_sig: string | null;
   fee_tx: number | null; fee_sig: string | null;
+  currency: "sol" | "token"; prize: number; burn: number; burn_tx: number | null; burn_sig: string | null;
 }
 export interface PositionRow { market_id: number; user: string; amount_a: number; amount_b: number; first_ts: number; open: number; payout: number | null; claimed: number; claim_sig: string | null; payout_tx: number | null }
 export interface ResultRow { market_id: number; task_id: string; side: number; kind: string; template: string; output: string; extracted: string; passed: number; detail: string; latency_ms: number; tokens: number; api_error: string | null; timed_out: number; graded_ts: number }

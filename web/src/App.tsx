@@ -1,9 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Route, Routes, useLocation } from "react-router-dom";
-import { ConnectionProvider, WalletProvider } from "@solana/wallet-adapter-react";
+import { ConnectionProvider, WalletProvider, useWallet } from "@solana/wallet-adapter-react";
+import type { WalletError } from "@solana/wallet-adapter-base";
 import { WalletModalProvider, WalletMultiButton } from "@solana/wallet-adapter-react-ui";
-import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
-import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
 import { connection } from "./lib/chain";
 import { ConfigProvider, ToastProvider, useConfig, useToast } from "./lib/ctx";
 import { Home } from "./pages/Home";
@@ -24,6 +23,16 @@ const NAV = [
 function Header() {
   const cfg = useConfig();
   const toast = useToast();
+  const { wallets: found, connected } = useWallet();
+  useEffect(() => {
+    const f = (e: Event) => toast(`Wallet: ${(e as CustomEvent).detail}`, true);
+    window.addEventListener("bb-wallet-error", f);
+    return () => window.removeEventListener("bb-wallet-error", f);
+  }, [toast]);
+  // a phone browser has no wallet extension: open this page inside the Phantom app instead
+  const isPhone = typeof navigator !== "undefined" && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const noWallet = isPhone && !connected && !found.some((w) => w.readyState === "Installed");
+  const phantomLink = `https://phantom.app/ul/browse/${encodeURIComponent(window.location.href)}?ref=${encodeURIComponent(window.location.origin)}`;
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const loc = useLocation();
@@ -42,7 +51,7 @@ function Header() {
         <div className="hdr-right">
           {ca && <button type="button" className="capill" onClick={copyCa} title={ca}>CA: {ca.length > 10 ? `${ca.slice(0, 4)}…${ca.slice(-4)}` : ca}</button>}
           {cfg && cfg.cluster !== "mainnet-beta" && <span className="netpill">{cfg.cluster}</span>}
-          <WalletMultiButton />
+          {noWallet ? <a className="btn-sm" href={phantomLink}>Open in Phantom</a> : <WalletMultiButton />}
           <button className="burger" aria-label="Menu" onClick={() => setOpen((o) => !o)}><span /><span /><span /></button>
         </div>
       </div>
@@ -86,12 +95,18 @@ function NotFound() {
 }
 
 export function App() {
-  const wallets = useMemo(() => [new PhantomWalletAdapter(), new SolflareWalletAdapter()], []);
+  // Wallets announce themselves through the Wallet Standard (Phantom, Solflare, Backpack, ...). Adding the old
+  // Phantom/Solflare adapters on top made a second, legacy entry that could hang on "connect" with nothing shown.
+  const wallets = useMemo(() => [], []);
+  const onWalletError = useCallback((e: WalletError) => {
+    console.error("wallet:", e);
+    window.dispatchEvent(new CustomEvent("bb-wallet-error", { detail: e?.message || e?.name || "Wallet could not connect" }));
+  }, []);
   const loc = useLocation();
   useEffect(() => { if (!loc.hash) window.scrollTo(0, 0); }, [loc.pathname, loc.hash]);
   return (
     <ConnectionProvider endpoint={connection.rpcEndpoint} config={{ commitment: "confirmed" }}>
-      <WalletProvider wallets={wallets} autoConnect>
+      <WalletProvider wallets={wallets} autoConnect onError={onWalletError}>
         <WalletModalProvider>
           <ConfigProvider>
             <ToastProvider>

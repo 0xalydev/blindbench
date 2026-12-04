@@ -6,7 +6,7 @@ import { bump, useLive, type Activity, type CommentRow, type Holder, type Market
 import { useToast } from "../lib/ctx";
 import { explorer } from "../lib/chain";
 import { postComment } from "../lib/sign";
-import { ago, short, sol, timeLocal } from "../lib/format";
+import { ago, amt, short, sol, timeLocal } from "../lib/format";
 import { ActivityFeed } from "./fight";
 
 /** "11:49–11:54 PM" instead of "11:49 PM–11:54 PM" when both ends share AM/PM. */
@@ -42,7 +42,7 @@ export function SeriesNav({ items, current }: { items: SeriesItem[]; current: nu
   );
 }
 
-function Holders({ list, name, cls, total, cluster }: { list: Holder[]; name: string; cls: string; total: number; cluster?: string }) {
+function Holders({ list, name, cls, total, cluster, currency }: { list: Holder[]; name: string; cls: string; total: number; cluster?: string; currency?: string }) {
   return (
     <div>
       <div className="hhead"><b className={cls}>{name}</b><span>{list.length ? `top ${list.length}` : "no holders"}</span></div>
@@ -50,7 +50,7 @@ function Holders({ list, name, cls, total, cluster }: { list: Holder[]; name: st
         <div className="hrow" key={h.user}>
           <span className="mut mono">{i + 1}</span>
           <a className="mono" href={cluster ? explorer(cluster, "address", h.user) : undefined} target="_blank" rel="noreferrer">{short(h.user)}</a>
-          <span className="mono">{sol(h.amount, 2)} SOL <small>{total ? `${Math.round((h.amount / total) * 100)}%` : ""}</small></span>
+          <span className="mono">{amt({ currency }, h.amount)} <small>{total ? `${Math.round((h.amount / total) * 100)}%` : ""}</small></span>
         </div>
       ))}
     </div>
@@ -110,8 +110,8 @@ export function MarketTabs({ m, activity, holders, commentCount, holds, cluster 
         <button className={tab === "holders" ? "on" : ""} onClick={() => setTab("holders")}>Top holders</button>
         <button className={tab === "comments" ? "on" : ""} onClick={() => setTab("comments")}>Comments{commentCount ? ` (${commentCount})` : ""}</button>
       </div>
-      {tab === "activity" && <><p className="s">{m.a.bettors + m.b.bettors} wallets · {sol(m.pool, 2)} SOL</p><ActivityFeed items={activity} cluster={cluster} /></>}
-      {tab === "holders" && <div className="holders"><Holders list={holders.a} name={m.a.name} cls="ca" total={m.a.total} cluster={cluster} /><Holders list={holders.b} name={m.b.name} cls="cb" total={m.b.total} cluster={cluster} /></div>}
+      {tab === "activity" && <><p className="s">{m.a.bettors + m.b.bettors} wallets · {amt(m, m.pool)}</p><ActivityFeed items={activity} cluster={cluster} /></>}
+      {tab === "holders" && <div className="holders"><Holders list={holders.a} name={m.a.name} cls="ca" total={m.a.total} cluster={cluster} currency={m.currency} /><Holders list={holders.b} name={m.b.name} cls="cb" total={m.b.total} cluster={cluster} currency={m.currency} /></div>}
       {tab === "comments" && <Comments m={m} holds={holds} />}
     </div>
   );

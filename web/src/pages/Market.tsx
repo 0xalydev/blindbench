@@ -4,7 +4,7 @@ import { useWallet } from "@solana/wallet-adapter-react";
 import { useLive, type MarketDetail, type PortfolioRow, type TaskRow } from "../lib/api";
 import { useConfig } from "../lib/ctx";
 import { explorer } from "../lib/chain";
-import { dateLocal, sol } from "../lib/format";
+import { amt, dateLocal, sol } from "../lib/format";
 import { BetSlip, PoolChart, Poster, Scorecard, TaskList } from "../components/fight";
 import { MarketTabs, SeriesNav } from "../components/social";
 
@@ -50,9 +50,11 @@ export function MarketPage() {
             <div className="box">
               <h3>{m.phase === "grading" ? "Running live" : m.phase === "settled" ? "Settled" : "Refunded"}</h3>
               <p className="s">{m.phase === "grading" ? `Betting is closed. Both models are answering the same ${m.taskCount} tasks right now; result by ${new Date(m.endsTs * 1000).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}.` : m.phase === "settled" ? `${m.winner === 1 ? m.a.name : m.b.name} won ${m.a.score}–${m.b.score}${m.a.score === m.b.score ? ` on speed (${(m.timeA / 1000).toFixed(1)}s vs ${(m.timeB / 1000).toFixed(1)}s)` : ""}. Winners were paid automatically.` : "All stakes returned."}</p>
-              <div className="kv"><span>Pool</span><b>{sol(m.pool, 3)} SOL</b></div>
-              {m.phase === "settled" && <div className="kv"><span>Fee</span><b>{sol(m.fee, 3)} SOL</b></div>}
-              {m.phase === "settled" && <div className="kv"><span>Paid out so far</span><b>{sol(m.paidOut, 3)} SOL</b></div>}
+              <div className="kv"><span>Pool</span><b>{amt(m, m.pool, 3)}</b></div>
+              {m.phase === "settled" && m.currency !== "token" && <div className="kv"><span>Fee</span><b>{sol(m.fee, 3)} SOL</b></div>}
+              {m.currency === "token" && <div className="kv"><span>SOL prize for winners</span><b>{sol(m.prize, 3)} SOL</b></div>}
+              {m.currency === "token" && m.burn > 0 && <div className="kv"><span>Burned</span><b>{amt(m, m.burn)} {m.burnSig && cfg ? <a href={explorer(cfg.cluster, "tx", m.burnSig)} target="_blank" rel="noreferrer" className="cb">view tx</a> : "· pending"}</b></div>}
+              {m.phase === "settled" && <div className="kv"><span>Paid out so far</span><b>{amt(m, m.paidOut, 3)}</b></div>}
               {m.settledTs > 0 && <div className="kv"><span>Finished</span><b>{dateLocal(m.settledTs)}</b></div>}
               {m.settleSig && cfg && <div className="kv"><span>Settlement</span><b><a href={explorer(cfg.cluster, "tx", m.settleSig)} target="_blank" rel="noreferrer" className="cb">view tx</a></b></div>}
             </div>
@@ -60,11 +62,11 @@ export function MarketPage() {
           {pos && (
             <div className="box section">
               <h3>Your position</h3>
-              {pos.amountA > 0 && <div className="kv"><span>On {m.a.name}</span><b>{sol(pos.amountA, 3)} SOL</b></div>}
-              {pos.amountB > 0 && <div className="kv"><span>On {m.b.name}</span><b>{sol(pos.amountB, 3)} SOL</b></div>}
-              {m.phase === "open" && pos.amountA > 0 && <div className="kv"><span>Pays now if A wins</span><b>{sol(pos.potentialA, 3)} SOL</b></div>}
-              {m.phase === "open" && pos.amountB > 0 && <div className="kv"><span>Pays now if B wins</span><b>{sol(pos.potentialB, 3)} SOL</b></div>}
-              {pos.payout !== null && <div className="kv"><span>Payout</span><b>{sol(pos.payout, 3)} SOL {pos.claimed ? "· paid" : "· sending"}</b></div>}
+              {pos.amountA > 0 && <div className="kv"><span>On {m.a.name}</span><b>{amt(m, pos.amountA, 3)}</b></div>}
+              {pos.amountB > 0 && <div className="kv"><span>On {m.b.name}</span><b>{amt(m, pos.amountB, 3)}</b></div>}
+              {m.phase === "open" && pos.amountA > 0 && <div className="kv"><span>Pays now if A wins</span><b>{amt(m, pos.potentialA, 3)}</b></div>}
+              {m.phase === "open" && pos.amountB > 0 && <div className="kv"><span>Pays now if B wins</span><b>{amt(m, pos.potentialB, 3)}</b></div>}
+              {pos.payout !== null && <div className="kv"><span>Payout</span><b>{amt(m, pos.payout, 3)} {pos.claimed ? "· paid" : "· sending"}</b></div>}
             </div>
           )}
           <MarketTabs m={m} activity={data.activity} holders={data.holders ?? { a: [], b: [] }} commentCount={data.commentCount ?? 0} holds={!!pos && pos.stake > 0} cluster={cfg?.cluster} />

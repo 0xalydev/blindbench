@@ -4,6 +4,17 @@ export const sol = (lamports: number, dp = 2) => {
   if (v >= 10_000) return `${(v / 1000).toFixed(1)}K`;
   return v.toLocaleString("en-US", { minimumFractionDigits: dp, maximumFractionDigits: dp });
 };
+/** Holder-duel token amounts: base units (6 decimals) shown as 12.5K / 1.20M. */
+export const TOKEN_UNIT = 1_000_000;
+export const tok = (units: number) => {
+  const v = units / TOKEN_UNIT;
+  if (v >= 1_000_000) return `${(v / 1_000_000).toFixed(2)}M`;
+  if (v >= 1_000) return `${(v / 1_000).toFixed(1)}K`;
+  return v.toLocaleString("en-US", { maximumFractionDigits: 0 });
+};
+export const TOKEN_LABEL = "$BLINDBENCH";
+/** An amount in the duel's own currency, with its unit. */
+export const amt = (m: { currency?: string } | null | undefined, v: number, dp = 2) => (m?.currency === "token" ? `${tok(v)} ${TOKEN_LABEL}` : `${sol(v, dp)} SOL`);
 export const mult = (x: number) => (x > 0 && Number.isFinite(x) ? `${x.toFixed(2)}x` : "—");
 export const pct = (x: number | null | undefined, dp = 0) => (x === null || x === undefined ? "—" : `${(x * 100).toFixed(dp)}%`);
 export const short = (a: string, n = 4) => (a.length > 2 * n + 1 ? `${a.slice(0, n)}…${a.slice(-n)}` : a);

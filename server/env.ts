@@ -55,6 +55,13 @@ export const env = {
   indexMarketsMs: num("INDEX_MARKETS_MS", 3000),
   indexPositionsMs: num("INDEX_POSITIONS_MS", 8000),
   tokenCa: str("TOKEN_CA"),
+  // ---- holder duels (bets in the project token) ----
+  // smallest token bet, in whole tokens
+  tokenMinBet: num("TOKEN_MIN_BET", 10000),
+  // token transfers below this (whole tokens) that cannot count as a bet are kept, not sent back
+  tokenRefundMin: num("TOKEN_REFUND_MIN", 1000),
+  // SOL prize per token duel, shared by the winners, paid from the dev claim wallet (0 = no prize)
+  holderPrizeSol: num("HOLDER_PRIZE_SOL", 0.02),
   production: process.env.NODE_ENV === "production",
 };
 
@@ -86,6 +93,8 @@ export interface Lane {
   pairs: "auto" | [string, string][];
   maxOutputPrice?: number; // $ per 1M output tokens, for "auto"
   maxProbeLatencyMs?: number; // skip models slower than this on the health check, for "auto"
+  /** "token" = holder duels: bets in the project token, winners get a SOL prize, losing tokens are burned */
+  currency?: "sol" | "token";
 }
 let modelsCache: { mtime: number; list: ModelInfo[] } | null = null;
 /** config/models.json, re-read automatically when the file changes (models:sync rewrites it). */

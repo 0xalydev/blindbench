@@ -5,8 +5,12 @@ import { MEMO_PROGRAM_ID, memoIx } from "../shared/protocol.ts";
 export const connection = new Connection(env.rpcUrl, { commitment: "confirmed" });
 
 /** Memos are charged per byte and per signer; transfers are cheap. A tight limit keeps the priority fee low. */
+const ATA_PROGRAM = new PublicKey("ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL");
+const TOKEN_PROGRAMS = [new PublicKey("TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"), new PublicKey("TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb")];
 export const computeUnits = (ixs: TransactionInstruction[]) =>
-  5_000 + ixs.reduce((u, ix) => u + (ix.programId.equals(MEMO_PROGRAM_ID) ? 80_000 : 2_000), 0);
+  5_000 + ixs.reduce((u, ix) => u + (ix.programId.equals(MEMO_PROGRAM_ID) ? 80_000
+    : ix.programId.equals(ATA_PROGRAM) ? 60_000 // creating a token account (Token-2022 needs more)
+    : TOKEN_PROGRAMS.some((p) => ix.programId.equals(p)) ? 20_000 : 2_000), 0);
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 

@@ -5,3 +5,4 @@ data/*.db
 data/*.db-*
 web/dist/
 *.log
+.env.devnet

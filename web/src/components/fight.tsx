@@ -5,8 +5,8 @@ import { useWalletModal } from "@solana/wallet-adapter-react-ui";
 import { LAMPORTS_PER_SOL } from "@solana/web3.js";
 import { bump, useNow, type Activity, type Market, type Record_, type Round, type Stats, type TaskRow } from "../lib/api";
 import { useConfig, useToast } from "../lib/ctx";
-import { connection, explorer, placeBet } from "../lib/chain";
-import { ago, cents, countdown, KIND_LABEL, mult, pct, short, sol, timeLocal } from "../lib/format";
+import { connection, explorer, placeBet, placeTokenBet, tokenBalance } from "../lib/chain";
+import { ago, amt, cents, countdown, KIND_LABEL, mult, pct, short, sol, timeLocal, tok, TOKEN_LABEL, TOKEN_UNIT } from "../lib/format";
 
 export const splitName = (n: string) => {
   const i = n.lastIndexOf(" ");
@@ -62,7 +62,7 @@ export function Poster({ m, tape, side, onSide, label = "Main event" }: { m: Mar
   const done = m.phase === "settled";
   return (
     <section className="poster">
-      <div className="ev"><span>{label} · #{String(m.id).padStart(4, "0")}</span><span>{m.duration}-min duel · {m.taskCount} sealed tasks · graded by code</span><span>On Solana</span></div>
+      <div className="ev"><span>{label} · #{String(m.id).padStart(4, "0")}</span><span>{m.currency === "token" ? "Holder duel · " : ""}{m.duration}-min duel · {m.taskCount} sealed tasks · graded by code</span><span>On Solana</span></div>
       <div className="billing">
         <div className="fn l">
           <small>Purple corner · {m.a.org}</small>
@@ -86,10 +86,10 @@ export function Poster({ m, tape, side, onSide, label = "Main event" }: { m: Mar
       </div>
       <div className="odds">
         <button className={`od l${side === 1 ? " sel" : ""}${done && m.winner !== 1 ? " dim" : ""}`} onClick={() => onSide?.(1)} disabled={locked}>
-          <span>{sol(m.a.total)} SOL · {m.a.bettors} wallets<br /><small>pays {mult(m.a.mult)}</small></span><b>{cents(m.priceA)}</b>
+          <span>{amt(m, m.a.total)} · {m.a.bettors} wallets<br /><small>{m.currency === "token" ? `wins ${sol(m.prize, 3)} SOL prize` : `pays ${mult(m.a.mult)}`}</small></span><b>{cents(m.priceA)}</b>
         </button>
         <button className={`od r${side === 2 ? " sel" : ""}${done && m.winner !== 2 ? " dim" : ""}`} onClick={() => onSide?.(2)} disabled={locked}>
-          <b>{cents(1 - m.priceA)}</b><span style={{ textAlign: "right" }}>{sol(m.b.total)} SOL · {m.b.bettors} wallets<br /><small>pays {mult(m.b.mult)}</small></span>
+          <b>{cents(1 - m.priceA)}</b><span style={{ textAlign: "right" }}>{amt(m, m.b.total)} · {m.b.bettors} wallets<br /><small>{m.currency === "token" ? `wins ${sol(m.prize, 3)} SOL prize` : `pays ${mult(m.b.mult)}`}</small></span>
         </button>
       </div>
       {tape ? <Tape a={tape.a} b={tape.b} /> : <div style={{ height: 30 }} />}
@@ -97,7 +97,81 @@ export function Poster({ m, tape, side, onSide, label = "Main event" }: { m: Mar
   );
 }
 
-export function BetSlip({ m, side, setSide }: { m: Market; side: number; setSide: (s: number) => void }) {
+export function BetSlip(props: { m: Market; side: number; setSide: (s: number) => void }) {
+  return props.m.currency === "token" ? <TokenBetSlip {...props} /> : <SolBetSlip {...props} />;
+}
+
+/** Holder duel: bet project tokens. Win = tokens back + a share of the SOL prize. Lose = tokens burned. */
+function TokenBetSlip({ m, side, setSide }: { m: Market; side: number; setSide: (s: number) => void }) {
+  const cfg = useConfig();
+  const wallet = useWallet();
+  const modal = useWalletModal();
+  const toast = useToast();
+  const now = useNow();
+  const t = cfg?.token ?? null;
+  const [amount, setAmount] = useState(String(t?.minBet ?? 10000));
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState<string | null>(null);
+  const [bal, setBal] = useState<{ tok: number; sol: number } | null>(null);
+  useEffect(() => {
+    if (!wallet.publicKey || !t) { setBal(null); return; }
+    let alive = true;
+    Promise.all([tokenBalance(wallet.publicKey, t), connection.getBalance(wallet.publicKey)]).then(([a, b]) => alive && setBal({ tok: a, sol: b })).catch(() => {});
+    return () => { alive = false; };
+  }, [wallet.publicKey, busy, t]);
+  const units = Math.max(0, Math.round(Number(amount || 0) * TOKEN_UNIT));
+  const mine = side === 1 ? m.a : m.b;
+  const share = units ? (m.prize * units) / (mine.total + units) : 0;
+  const locked = now >= m.lockTs || m.phase !== "open";
+  const minUnits = (t?.minBet ?? 10000) * TOKEN_UNIT;
+
+  async function go() {
+    setErr(null);
+    if (!wallet.connected) { modal.setVisible(true); return; }
+    if (!t || !t.poolAccount) { setErr("Holder duels are not set up on the server yet"); return; }
+    if (cfg?.paused) { setErr("Betting is paused right now"); return; }
+    if (units < minUnits) { setErr(`Minimum bet is ${tok(minUnits)} ${TOKEN_LABEL}`); return; }
+    if (bal && units > bal.tok) { setErr(`Not enough ${TOKEN_LABEL} in this wallet`); return; }
+    if (bal && bal.sol < 100_000) { setErr("Keep ~0.0001 SOL in the wallet for the network fee"); return; }
+    setBusy(true);
+    try {
+      const r = await placeTokenBet(wallet, t, m.id, side, BigInt(units));
+      const view = <a href={explorer(cfg!.cluster, "tx", r.sig)} target="_blank" rel="noreferrer">View</a>;
+      if (r.status === "refund" || r.status === "refunded") toast(<>Not counted: {r.reason ?? "the bet could not be accepted"}. Your tokens are being sent back. {view}</>, true);
+      else toast(<>Bet placed: {tok(units)} {TOKEN_LABEL} on {mine.name}. {view}</>);
+      bump();
+    } catch (e) {
+      setErr((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="box slip">
+      <h3>Holder bet</h3>
+      <p className="s">#{String(m.id).padStart(4, "0")} · bet with {TOKEN_LABEL} · {locked ? "betting closed" : <>closes in <Countdown to={m.lockTs} /></>}</p>
+      <div className="tog">
+        <button className={`a${side === 1 ? " on" : ""}`} onClick={() => setSide(1)}>{m.a.name}</button>
+        <button className={`b${side === 2 ? " on" : ""}`} onClick={() => setSide(2)}>{m.b.name}</button>
+      </div>
+      <label className="amt"><input inputMode="numeric" value={amount} onChange={(e) => setAmount(e.target.value.replace(/[^0-9]/g, ""))} disabled={locked} aria-label={`Amount in ${TOKEN_LABEL}`} /><span>{TOKEN_LABEL}</span></label>
+      <div className="chips">{["10000", "50000", "100000"].map((v) => <button key={v} onClick={() => setAmount(v)}>{tok(Number(v) * TOKEN_UNIT)}</button>)}<button onClick={() => bal && setAmount(String(Math.floor(bal.tok / TOKEN_UNIT)))}>Max</button></div>
+      <div className="kv"><span>SOL prize for the winners</span><b>{sol(m.prize, 3)} SOL</b></div>
+      <div className="kv"><span>If {mine.name} wins</span><b>tokens back + ≈ {sol(share, 4)} SOL</b></div>
+      <div className="kv"><span>If {mine.name} loses</span><b>your tokens are burned</b></div>
+      <div className="kv"><span>Tie or one side empty</span><b>all tokens back</b></div>
+      {wallet.publicKey && <div className="kv"><span>Your {TOKEN_LABEL}</span><b>{bal === null ? "…" : tok(bal.tok)}</b></div>}
+      <button className={`cta ${side === 1 ? "a" : "b"}`} onClick={go} disabled={busy || locked}>
+        {locked ? "Betting closed" : busy ? "Confirm in wallet…" : wallet.connected ? `Back ${mine.name}` : "Connect wallet to bet"}
+      </button>
+      {err && <div className="err">{err}</div>}
+      <p className="note">Holder duels take no fee. Winners get every token they staked back and share the SOL prize by tokens staked; the prize is paid from the Blindbench treasury wallet. Every token on the losing side is burned for good. If the models fail, the result is a tie, or one side has no bets, everyone gets all tokens back and nothing is burned.</p>
+    </div>
+  );
+}
+
+function SolBetSlip({ m, side, setSide }: { m: Market; side: number; setSide: (s: number) => void }) {
   const cfg = useConfig();
   const wallet = useWallet();
   const modal = useWalletModal();
@@ -201,7 +275,7 @@ export function DuelRow({ m }: { m: Market }) {
         <span className="nm">{m.a.name}<em>vs</em>{m.b.name}</span>
         <div className="bar"><i style={{ width: `${m.pool ? (m.a.total / m.pool) * 100 : 50}%` }} /><u /></div>
       </span>
-      <span className="pt">{mult(m.a.mult)} / {mult(m.b.mult)}<small>{sol(m.pool, 1)} SOL</small></span>
+      <span className="pt">{mult(m.a.mult)} / {mult(m.b.mult)}<small>{amt(m, m.pool, 1)}</small></span>
     </Link>
   );
 }
@@ -210,7 +284,7 @@ export function DuelCard({ m }: { m: Market }) {
   const done = m.phase === "settled" || m.phase === "void";
   return (
     <Link to={`/duel/${m.id}`} className="card">
-      <div className="top"><span>{m.duration} min · #{String(m.id).padStart(4, "0")} · {sol(m.pool, 1)} SOL</span><PhaseBadge m={m} /></div>
+      <div className="top"><span>{m.duration} min · #{String(m.id).padStart(4, "0")} · {amt(m, m.pool, 1)}</span><PhaseBadge m={m} /></div>
       <div className="names"><b className="ca">{m.a.name}</b><em>vs</em><b className="cb">{m.b.name}</b></div>
       <div className="bar"><i style={{ width: `${m.pool ? (m.a.total / m.pool) * 100 : 50}%` }} /><u /></div>
       <div className="ods">
@@ -257,7 +331,7 @@ export function ActivityFeed({ items, cluster }: { items: Activity[]; cluster?: 
       {items.map((a) => (
         <div className="row" key={a.id}>
           <span><a className="mono" href={cluster ? explorer(cluster, "address", a.user) : undefined} target="_blank" rel="noreferrer">{short(a.user)}</a> backed <b className={a.side === 1 ? "ca" : "cb"}>{a.model}</b></span>
-          <span className="mono">{sol(a.amount, 2)} SOL <small>· {ago(a.ts)}</small></span>
+          <span className="mono">{amt(a, a.amount)} <small>· {ago(a.ts)}</small></span>
         </div>
       ))}
     </div>

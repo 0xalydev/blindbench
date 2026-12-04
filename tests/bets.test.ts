@@ -11,7 +11,8 @@ process.env.MIN_BET_SOL = "0.01";
 process.env.REFUND_MIN_SOL = "0.001";
 const { db, now } = await import("../server/db.ts");
 const B = await import("../server/bets.ts");
-const { decide, gate } = await import("../server/runner.ts");
+const { decide, gate, tokenPayout } = await import("../server/runner.ts");
+const TK = await import("../server/token.ts");
 const { liabilities } = await import("../server/transfers.ts");
 const P = await import("../shared/protocol.ts");
 
@@ -36,7 +37,7 @@ test("memo formats round-trip", () => {
 });
 
 test("reading a bet transaction", () => {
-  assert.deepEqual(B.readBetTx(tx({ memos: ["bb1 bet 3 A"] }), POOL), { from: "U", lamports: L, bet: { marketId: 3, side: 1 }, problem: null });
+  assert.deepEqual(B.readBetTx(tx({ memos: ["bb1 bet 3 A"] }), POOL), { from: "U", lamports: L, asset: "sol", src: null, bet: { marketId: 3, side: 1 }, problem: null });
   assert.equal(B.readBetTx(tx({ memos: ["bb1 bet 3 A"], err: { x: 1 } }), POOL), null); // failed tx moved nothing
   assert.equal(B.readBetTx(tx({ to: "someone-else" }), POOL), null); // not money in
   assert.equal(B.readBetTx(tx({}), POOL)!.problem, "no bet memo (which duel and side?)");
@@ -88,4 +89,58 @@ test("settlement: winner, fee, refunds", () => {
   assert.ok(w1 + w2 <= ta + tb - fee);
   assert.equal(w1 + w2, ta + tb - fee);
   assert.equal(P.payoutFor(P.STATUS.VOIDED, 0, ta, tb, 0n, 2n, 1n), 3n);
+});
+
+// ---------------- holder duels (bets in the project token) ----------------
+const MINT = Keypair.generate().publicKey;
+const T = 1_000_000; // 1 token = 10^6 base units
+const POOLTOK = Keypair.generate().publicKey.toBase58();
+const ttx = (o: { owner?: string; src?: string; amount?: number; memos?: string[]; to?: string; withSol?: boolean }) => ({
+  slot: 100, blockTime: now(), meta: { err: null },
+  transaction: { message: { instructions: [
+    { program: "spl-token-2022", parsed: { type: "transferChecked", info: { source: o.src ?? "SRC", destination: o.to ?? POOLTOK, mint: MINT.toBase58(), authority: o.owner ?? "H", tokenAmount: { amount: String(o.amount ?? 50_000 * T), decimals: 6 } } } },
+    ...(o.withSol ? [{ program: "system", parsed: { type: "transfer", info: { source: o.owner ?? "H", destination: POOL, lamports: L } } }] : []),
+    ...(o.memos ?? []).map((m) => ({ program: "spl-memo", parsed: m })),
+  ] } },
+}) as any;
+
+test("reading a token bet", () => {
+  const tok = { account: POOLTOK };
+  assert.deepEqual(B.readBetTx(ttx({ memos: ["bb1 bet 5 B"] }), POOL, tok), { from: "H", lamports: 50_000 * T, asset: "token", src: "SRC", bet: { marketId: 5, side: 2 }, problem: null });
+  assert.equal(B.readBetTx(ttx({ memos: ["bb1 bet 5 B"] }), POOL, null), null); // token bets off: not money in
+  assert.equal(B.readBetTx(ttx({ to: "other", memos: ["bb1 bet 5 B"] }), POOL, tok), null);
+  assert.equal(B.readBetTx(ttx({ memos: ["bb1 bet 5 B"], withSol: true }), POOL, tok)!.problem, "SOL and tokens in one transaction");
+});
+
+test("token bets only count in holder duels", () => {
+  TK.setTokenInfo({ mint: MINT, program: MINT, decimals: 6 });
+  const t = now();
+  db.prepare("INSERT INTO markets (id, model_a, model_b, lock_ts, onchain, duration, lane, status, currency, prize) VALUES (5, 'x', 'y', ?, 1, 15, 'hold', 0, 'token', ?)").run(t + 100, 0.02 * L);
+  const tok = { account: POOLTOK };
+  const tbet = (sig: string, o: Parameters<typeof ttx>[0]) => B.applyBet(sig, B.readBetTx(ttx(o), POOL, tok)!, t, 1);
+  assert.equal(tbet("t1", { owner: "H1", amount: 50_000 * T, memos: ["bb1 bet 5 A"] }), "ok");
+  assert.equal(tbet("t2", { owner: "H2", amount: 150_000 * T, memos: ["bb1 bet 5 B"] }), "ok");
+  assert.equal(tbet("t3", { owner: "H3", amount: 5_000 * T, memos: ["bb1 bet 5 A"] }), "refund"); // below 10,000 token minimum
+  assert.equal(tbet("t4", { owner: "H3", amount: 500 * T, memos: ["bb1 bet 5 A"] }), "kept"); // dust below TOKEN_REFUND_MIN
+  assert.equal(tbet("t5", { owner: "H3", amount: 50_000 * T, memos: ["bb1 bet 1 A"] }), "refund"); // SOL duel takes no tokens
+  const bet = B.applyBet("t6", B.readBetTx(tx({ from: "H4", lamports: L, memos: ["bb1 bet 5 A"] }), POOL)!, t, 1);
+  assert.equal(bet, "refund"); // holder duel takes no SOL
+  assert.deepEqual(db.prepare("SELECT total_a, total_b FROM markets WHERE id = 5").get(), { total_a: 50_000 * T, total_b: 150_000 * T });
+  assert.equal((db.prepare("SELECT src FROM bets WHERE sig = 't3'").get() as any).src, "SRC"); // token refunds go back to the sending account
+  // SOL owed is unchanged by token stakes: earlier 10.005 SOL + the 1 SOL sent to the holder duel
+  assert.equal(liabilities(), 6 * L + 4 * L + 0.005 * L + L);
+});
+
+test("holder duel payouts: tokens back + SOL prize to winners, losers burned", () => {
+  const S = P.STATUS;
+  // B wins: B stakers get their tokens back and share the prize by stake; A tokens are burned
+  assert.deepEqual(tokenPayout(S.SETTLED, P.SIDE_B, 50, 150, 0.02 * L, 0, 100), { tokens: 100, prize: Math.floor(0.02 * L * 100 / 150) });
+  assert.deepEqual(tokenPayout(S.SETTLED, P.SIDE_B, 50, 150, 0.02 * L, 50, 0), { tokens: 0, prize: 0 });
+  assert.deepEqual(tokenPayout(S.SETTLED, P.SIDE_B, 50, 150, 0.02 * L, 10, 20), { tokens: 20, prize: Math.floor(0.02 * L * 20 / 150) }); // its 10 on A are burned
+  // refund: every token back, no prize
+  assert.deepEqual(tokenPayout(S.VOIDED, 0, 50, 150, 0.02 * L, 10, 20), { tokens: 30, prize: 0 });
+  // prize shares never exceed the prize
+  const shares = [30, 70, 50].map((x) => tokenPayout(S.SETTLED, P.SIDE_A, 150, 10, 0.02 * L, x, 0).prize);
+  assert.ok(shares.reduce((a, b) => a + b, 0) <= 0.02 * L);
+  TK.setTokenInfo(null);
 });

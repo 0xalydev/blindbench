@@ -3,13 +3,15 @@
 // and a reservation is released only when that signature can no longer land. So a crash or a network error
 // can delay a payment but never pay it twice.
 import bs58 from "bs58";
-import { ComputeBudgetProgram, PublicKey, SystemProgram, Transaction } from "@solana/web3.js";
+import { ComputeBudgetProgram, PublicKey, SystemProgram, Transaction, type Keypair, type TransactionInstruction } from "@solana/web3.js";
 import { db, now } from "./db.ts";
 import { env, pool } from "./env.ts";
 import { connection } from "./chain.ts";
 import { log } from "./bus.ts";
 
-export type Purpose = "payout" | "refund" | "fee";
+// payout / refund / fee move SOL from the pool wallet. Holder duels add: token_payout and token_refund (tokens
+// from the pool's token account), burn (losing-side tokens) and prize (SOL from the dev claim wallet).
+export type Purpose = "payout" | "refund" | "fee" | "token_payout" | "token_refund" | "burn" | "prize";
 export const PER_TX = 8;
 
 // what each purpose marks as done / gives back when a transfer fails
@@ -29,6 +31,22 @@ const HANDLERS: Record<Purpose, { done: (id: number, sig: string) => void; relea
   fee: {
     done: (id, sig) => db.prepare("UPDATE markets SET fee_sig = ? WHERE fee_tx = ?").run(sig, id),
     release: (id) => db.prepare("UPDATE markets SET fee_tx = NULL WHERE fee_tx = ?").run(id),
+  },
+  token_payout: {
+    done: (id, sig) => HANDLERS.payout.done(id, sig),
+    release: (id) => HANDLERS.payout.release(id),
+  },
+  token_refund: {
+    done: (id, sig) => HANDLERS.refund.done(id, sig),
+    release: (id) => HANDLERS.refund.release(id),
+  },
+  burn: {
+    done: (id, sig) => db.prepare("UPDATE markets SET burn_sig = ? WHERE burn_tx = ?").run(sig, id),
+    release: (id) => db.prepare("UPDATE markets SET burn_tx = NULL WHERE burn_tx = ?").run(id),
+  },
+  prize: {
+    done: (id, sig) => db.prepare("UPDATE positions SET prize_sig = ? WHERE prize_tx = ?").run(sig, id),
+    release: (id) => db.prepare("UPDATE positions SET prize_tx = NULL WHERE prize_tx = ?").run(id),
   },
 };
 
@@ -59,8 +77,17 @@ export async function resolvePending(): Promise<boolean> {
  * Send one transaction paying `items` from the pool wallet. `reserve(id)` must mark the rows being paid with
  * this transfer id (inside the same DB transaction) and return what to send for them.
  */
-export async function sendTransfers(purpose: Purpose, reserve: (id: number) => { to: string; lamports: number }[]): Promise<{ id: number; sig: string; ok: boolean; lamports: number } | null> {
-  const src = pool();
+export interface SendOpts {
+  /** who signs and pays the network fee (default: the pool wallet) */
+  signer?: Keypair;
+  /** instructions for the reserved items (default: SOL transfers from the signer) */
+  build?: (items: { to: string; lamports: number }[]) => TransactionInstruction[];
+  /** compute units per item (default 2,000, a SOL transfer) */
+  unitsPerItem?: number;
+}
+
+export async function sendTransfers(purpose: Purpose, reserve: (id: number) => { to: string; lamports: number }[], opts: SendOpts = {}): Promise<{ id: number; sig: string; ok: boolean; lamports: number } | null> {
+  const src = opts.signer ?? pool();
   const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
   let items: { to: string; lamports: number }[] = [];
   const id = db.transaction(() => {
@@ -70,9 +97,10 @@ export async function sendTransfers(purpose: Purpose, reserve: (id: number) => {
   })();
   if (!items.length) { finish(id, purpose, false, null, "nothing to send"); return null; }
   const tx = new Transaction({ feePayer: src.publicKey, blockhash, lastValidBlockHeight });
-  tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 5_000 + 2_000 * items.length }));
+  tx.add(ComputeBudgetProgram.setComputeUnitLimit({ units: 5_000 + (opts.unitsPerItem ?? 2_000) * items.length }));
   if (env.priorityMicroLamports > 0) tx.add(ComputeBudgetProgram.setComputeUnitPrice({ microLamports: env.priorityMicroLamports }));
-  for (const it of items) tx.add(SystemProgram.transfer({ fromPubkey: src.publicKey, toPubkey: new PublicKey(it.to), lamports: it.lamports }));
+  if (opts.build) tx.add(...opts.build(items));
+  else for (const it of items) tx.add(SystemProgram.transfer({ fromPubkey: src.publicKey, toPubkey: new PublicKey(it.to), lamports: it.lamports }));
   tx.sign(src);
   const sig = bs58.encode(tx.signature!);
   const total = items.reduce((s, x) => s + x.lamports, 0);
@@ -90,10 +118,11 @@ export async function sendTransfers(purpose: Purpose, reserve: (id: number) => {
 /** What the pool wallet owes right now: open stakes, unpaid payouts, unpaid fees and pending refunds. */
 export function liabilities(): number {
   const q = (sql: string) => (db.prepare(sql).get() as { v: number | null }).v ?? 0;
-  return q("SELECT SUM(p.amount_a + p.amount_b) AS v FROM positions p JOIN markets m ON m.id = p.market_id WHERE m.status = 0")
-    + q("SELECT SUM(p.payout) AS v FROM positions p JOIN markets m ON m.id = p.market_id WHERE m.status != 0 AND p.claimed = 0")
+  // SOL only: token duels hold tokens, not SOL
+  return q("SELECT SUM(p.amount_a + p.amount_b) AS v FROM positions p JOIN markets m ON m.id = p.market_id WHERE m.status = 0 AND m.currency != 'token'")
+    + q("SELECT SUM(p.payout) AS v FROM positions p JOIN markets m ON m.id = p.market_id WHERE m.status != 0 AND p.claimed = 0 AND m.currency != 'token'")
     + q("SELECT SUM(fee) AS v FROM markets WHERE status = 1 AND fee > 0 AND fee_sig IS NULL")
-    + q("SELECT SUM(amount) AS v FROM bets WHERE status = 'refund'");
+    + q("SELECT SUM(amount) AS v FROM bets WHERE status = 'refund' AND asset != 'token'");
 }
 
 export async function poolHealth() {
