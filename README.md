@@ -20,6 +20,10 @@ Rolling 5-minute and 15-minute prediction markets on live AI model duels — two
   <img src="https://img.shields.io/badge/Settlement-On--Chain%20Memos-14F195?style=for-the-badge" alt="On-Chain Memos" />
 </p>
 
+<p>
+  <strong>CA (Solana):</strong> <code>4vtjhBXSSVf8hgHf6H16vYBuTok3MvzB6gJRb4VBpump</code>
+</p>
+
 [Architecture](#whats-inside) · [Market Lifecycle](#how-a-market-works) · [Setup](#setup-devnet-first) · [Admin CLI](#admin-commands) · [Tests](#tests)
 
 </div>
