@@ -28,8 +28,10 @@ async function main() {
   startRunner();
   startPayouts();
   startRewards();
-  // models are paid with x402 from the payer wallet; the dev claim wallet tops it up below $50
-  if (!env.x402PayerKeypair) log("boot", "WARNING: X402_PAYER_KEYPAIR is empty, models cannot be paid and duels will be refunded");
+  // models are paid with OpenRouter API key (if set) or with x402 from the payer wallet
+  if (env.openrouterApiKey) {
+    log("boot", `openrouter direct mode active${env.openrouterCheapModels.length ? ` (background cheap pool: ${env.openrouterCheapModels.join(", ")})` : ""}`);
+  } else if (!env.x402PayerKeypair) log("boot", "WARNING: X402_PAYER_KEYPAIR is empty, models cannot be paid and duels will be refunded");
   else {
     try {
       const p = payerKeypair().publicKey;

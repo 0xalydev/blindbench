@@ -5,7 +5,7 @@ import { WalletModalProvider, WalletMultiButton } from "@solana/wallet-adapter-r
 import { PhantomWalletAdapter } from "@solana/wallet-adapter-phantom";
 import { SolflareWalletAdapter } from "@solana/wallet-adapter-solflare";
 import { connection } from "./lib/chain";
-import { ConfigProvider, ToastProvider, useConfig } from "./lib/ctx";
+import { ConfigProvider, ToastProvider, useConfig, useToast } from "./lib/ctx";
 import { Home } from "./pages/Home";
 import { Markets } from "./pages/Markets";
 import { MarketPage } from "./pages/Market";
@@ -23,17 +23,24 @@ const NAV = [
 
 function Header() {
   const cfg = useConfig();
+  const toast = useToast();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const loc = useLocation();
   useEffect(() => { const f = () => setScrolled(window.scrollY > 8); window.addEventListener("scroll", f); return () => window.removeEventListener("scroll", f); }, []);
   useEffect(() => setOpen(false), [loc.pathname]);
+  const ca = cfg?.tokenCa?.trim();
+  const copyCa = () => {
+    if (!ca) return;
+    navigator.clipboard?.writeText(ca).then(() => toast("CA copied to clipboard")).catch(() => toast(ca));
+  };
   return (
     <header className={`hdr${scrolled ? " scrolled" : ""}`}>
       <div className="wrap hdr-in">
-        <Link to="/" className="logo">BLIND<span className="grad">BENCH</span></Link>
+        <Link to="/" className="logo" aria-label="Blindbench home"><LogoMark size={30} />blindbench</Link>
         <nav className="nav">{NAV.map(([to, label]) => <NavLink key={to} to={to} end={to === "/"} className={({ isActive }) => (isActive ? "on" : "")}>{label}</NavLink>)}</nav>
         <div className="hdr-right">
+          {ca && <button type="button" className="capill" onClick={copyCa} title={ca}>CA: {ca.length > 10 ? `${ca.slice(0, 4)}…${ca.slice(-4)}` : ca}</button>}
           {cfg && cfg.cluster !== "mainnet-beta" && <span className="netpill">{cfg.cluster}</span>}
           <WalletMultiButton />
           <button className="burger" aria-label="Menu" onClick={() => setOpen((o) => !o)}><span /><span /><span /></button>
@@ -41,6 +48,24 @@ function Header() {
       </div>
       <div className={`mnav${open ? " open" : ""}`}>{NAV.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</div>
     </header>
+  );
+}
+
+/** The Blindbench mark: a bold lowercase b whose counter is a closed eye. Uses the current text colour. */
+export function LogoMark({ size = 28 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true" style={{ display: "block", flex: "none" }}>
+      <defs>
+        <mask id="bb-mark-slit" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100">
+          <rect width="100" height="100" fill="#fff" />
+          <rect x="38" y="58.5" width="38" height="9" rx="4.5" fill="#000" />
+        </mask>
+      </defs>
+      <g mask="url(#bb-mark-slit)" fill="currentColor">
+        <rect x="12" y="4" width="22" height="92" />
+        <circle cx="57" cy="63" r="33" />
+      </g>
+    </svg>
   );
 }
 

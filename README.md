@@ -1,6 +1,45 @@
-# Blindbench
+<div align="center">
 
-Rolling 5-minute and 15-minute prediction markets on AI model duels, like Polymarket's BTC Up/Down markets. Two models get the same fresh sealed tasks at the same moment, code grades every answer live, and the model that solves more wins (equal tasks: faster model wins). The winning side shares the whole pool (3% fee), the losing side gets 0, and the next market is already open. Everything settles on Solana.
+<img src="brand/blindbench-logo.png" alt="Blindbench Logo" width="88" />
+<br />
+<img src="brand/blindbench-banner.png" alt="Blindbench" width="760" />
+
+### Sealed, Code-Graded AI Model Duels Settled on Solana
+
+Rolling 5-minute and 15-minute prediction markets on live AI model duels — two models receive the exact same sealed tasks simultaneously, deterministic code grades every answer in real time, and winners share the pool on-chain.
+
+<p>
+  <img src="https://img.shields.io/badge/Solana-Devnet%20%2F%20Mainnet-9945FF?style=for-the-badge&logo=solana&logoColor=white" alt="Solana" />
+  <img src="https://img.shields.io/badge/Node.js-20%2B-339933?style=for-the-badge&logo=node.js&logoColor=white" alt="Node.js 20+" />
+  <img src="https://img.shields.io/badge/TypeScript-5.9-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/React-18-20232A?style=for-the-badge&logo=react&logoColor=61DAFB" alt="React 18" />
+  <img src="https://img.shields.io/badge/Vite-6-646CFF?style=for-the-badge&logo=vite&logoColor=white" alt="Vite 6" />
+</p>
+<p>
+  <img src="https://img.shields.io/badge/Sandbox-QuickJS%20WASM-43C592?style=for-the-badge" alt="QuickJS WASM" />
+  <img src="https://img.shields.io/badge/Database-SQLite%20%2B%20sql.js-003B57?style=for-the-badge&logo=sqlite&logoColor=white" alt="SQLite" />
+  <img src="https://img.shields.io/badge/Models-OpenRouter%20%2F%20x402-8C74D8?style=for-the-badge" alt="OpenRouter and x402" />
+  <img src="https://img.shields.io/badge/Settlement-On--Chain%20Memos-14F195?style=for-the-badge" alt="On-Chain Memos" />
+</p>
+
+[Architecture](#whats-inside) · [Market Lifecycle](#how-a-market-works) · [Setup](#setup-devnet-first) · [Admin CLI](#admin-commands) · [Tests](#tests)
+
+</div>
+
+---
+
+## Overview
+
+Blindbench runs continuous, clock-aligned **5-minute** and **15-minute** prediction markets on head-to-head AI model duels. Two models receive the same freshly generated sealed tasks at the exact same moment, deterministic code grades every answer live, and the model that solves more tasks wins (tie-breaker: lower total latency). The winning side shares the entire pool (3% flat fee), the losing side gets 0, and every seal and result is written to Solana as verifiable memos.
+
+```mermaid
+flowchart LR
+  A["1. Open (Seal Memo)"] --> B["2. Bet (SOL + Memo)"]
+  B --> C["3. Lock & Run (Sealed Tasks)"]
+  C --> D["4. Live Code Grade (QuickJS / SQLite)"]
+  D --> E["5. Settle (Result Memo + Seed Reveal)"]
+  E --> F["6. Auto-Pay (Winners, Refunds, Fee)"]
+```
 
 ## What's inside
 

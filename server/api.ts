@@ -56,6 +56,7 @@ export function createApp() {
     try { poolAddr = pool().publicKey.toBase58(); } catch { /* not configured */ }
     res.json({
       cluster: env.cluster, pool: poolAddr, feeBps: feeBps(), minBet: minBet(), paused: paused(), treasury: env.treasury,
+      tokenCa: env.tokenCa,
       models: models().map(({ key, name, org }) => ({ key, name, org })),
     });
   });

@@ -32,7 +32,7 @@ export interface RewardsView {
 }
 export interface TaskRow { id: string; kind: string; title: string; prompt: string; a: TaskResult | null; b: TaskResult | null }
 export interface TaskResult { passed: boolean; detail: string; output: string; extracted: string; latencyMs: number; apiError: string | null }
-export interface SiteConfig { cluster: string; pool: string; feeBps: number; minBet: number; paused: boolean; treasury: string; models: { key: string; name: string; org: string }[] }
+export interface SiteConfig { cluster: string; pool: string; feeBps: number; minBet: number; paused: boolean; treasury: string; tokenCa?: string; models: { key: string; name: string; org: string }[] }
 export interface PortfolioRow { market: Market; amountA: number; amountB: number; stake: number; payout: number | null; claimed: boolean; onchain: boolean; claimSig: string | null; pnl: number | null; potentialA: number; potentialB: number }
 export interface LeaderRow { user: string; volume: number; pnl: number; bets: number; wins: number; losses: number }
 

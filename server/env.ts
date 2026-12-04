@@ -34,6 +34,8 @@ export const env = {
   x402PayerKeypair: str("X402_PAYER_KEYPAIR"),
   x402RpcUrl: str("X402_RPC_URL", "https://api.mainnet-beta.solana.com"),
   x402MaxUsdPerCall: num("X402_MAX_USD_PER_CALL", 0.5),
+  openrouterApiKey: str("OPENROUTER_API_KEY"),
+  openrouterCheapModels: str("OPENROUTER_CHEAP_MODELS").split(",").map((x) => x.trim()).filter(Boolean),
   modelsCatalogUrl: str("MODELS_CATALOG_URL", "https://openrouter.ai/api/v1/models"),
   modelsMaxOutputPrice: num("MODELS_MAX_OUTPUT_PRICE", 60),
   modelsMaxAgeDays: num("MODELS_MAX_AGE_DAYS", 730),
@@ -52,6 +54,7 @@ export const env = {
   autoClaim: bool("AUTO_CLAIM", true),
   indexMarketsMs: num("INDEX_MARKETS_MS", 3000),
   indexPositionsMs: num("INDEX_POSITIONS_MS", 8000),
+  tokenCa: str("TOKEN_CA"),
   production: process.env.NODE_ENV === "production",
 };
 

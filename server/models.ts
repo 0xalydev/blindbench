@@ -13,7 +13,7 @@ import crypto from "node:crypto";
 import { usdcBalance } from "./topup.ts";
 import { env, lanesConfig, models, payerKeypair, ROOT, type Lane, type ModelInfo } from "./env.ts";
 import { db, now } from "./db.ts";
-import { ask } from "./llm.ts";
+import { ask, llmReady } from "./llm.ts";
 import { x402Ready } from "./x402.ts";
 import { log } from "./bus.ts";
 import { Rng } from "../shared/tasks.ts";
@@ -145,7 +145,7 @@ export async function syncCatalog(opts: { checks?: boolean } = {}): Promise<{ to
 
 /** Tiny paid request to each model; a model is "verified" if it answers correctly-ish within 60s. */
 export async function probe(keys?: string[], concurrency = 6): Promise<{ ok: number; failed: number }> {
-  if (!x402Ready()) throw new Error("X402_PAYER_KEYPAIR not set");
+  if (!llmReady()) throw new Error("OPENROUTER_API_KEY / X402_PAYER_KEYPAIR not set");
   const list = models().filter((m) => !keys || keys.includes(m.key));
   let ok = 0, failed = 0;
   const q = list.slice();
@@ -229,10 +229,12 @@ export function startModelUpkeep() {
       if (s.added.length || s.removed.length) log("models", `catalog: ${s.total} models (+${s.added.length} / -${s.removed.length}), ${s.dropped.length} left out by the free checks`);
     } catch (e) { log("models", `catalog sync failed: ${(e as Error).message}`); }
     const stale = models().filter((m) => { const h = healthOf(m.key); return !h || !h.checked_ts || now() - h.checked_ts > 86400; }).map((m) => m.key);
-    if (stale.length && x402Ready()) {
-      // every test is a paid call: without USDC they would all fail and the models would wait a day for a retest
-      const usd = await usdcBalance(payerKeypair().publicKey).catch(() => 0);
-      if (usd < 0.5) { log("models", `x402 payer wallet holds $${usd.toFixed(2)} USDC: model tests wait until it has at least $0.50`); return; }
+    if (stale.length && llmReady()) {
+      if (!env.openrouterApiKey) {
+        // every test is a paid call: without USDC they would all fail and the models would wait a day for a retest
+        const usd = await usdcBalance(payerKeypair().publicKey).catch(() => 0);
+        if (usd < 0.5) { log("models", `x402 payer wallet holds $${usd.toFixed(2)} USDC: model tests wait until it has at least $0.50`); return; }
+      }
       const r = await probe(stale).catch((e) => { log("models", `probe failed: ${(e as Error).message}`); return null; });
       if (r) log("models", `health check: ${r.ok} working, ${r.failed} not answering`);
     }
