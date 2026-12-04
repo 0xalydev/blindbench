@@ -37,6 +37,10 @@ export interface TaskResult { passed: boolean; detail: string; output: string; e
 export interface TokenConfig { mint: string; program: string; decimals: number; poolAccount: string; minBet: number; prizeSol: number; symbol: string }
 export interface SiteConfig { cluster: string; pool: string; feeBps: number; minBet: number; paused: boolean; treasury: string; tokenCa?: string; token?: TokenConfig | null; models: { key: string; name: string; org: string }[] }
 export interface PortfolioRow { market: Market; amountA: number; amountB: number; stake: number; payout: number | null; claimed: boolean; onchain: boolean; claimSig: string | null; pnl: number | null; potentialA: number; potentialB: number }
+export interface ProfileDuel { id: number; lane: string; ts: number; currency: "sol" | "token"; opponent: string; opponentKey: string; opponentOrg: string; mine: number; theirs: number; tasks: number; result: "W" | "L" | "D" }
+export interface ModelProfile { key: string; name: string; org: string; id: string; inPrice: number | null; outPrice: number | null; context: number | null; reasoning: boolean; status: string; probeLatencyMs: number | null; record: Record_; week: Record_; duels: ProfileDuel[] }
+export interface LongOption { key: string; name: string; org: string; total: number; bettors: number; price: number; mult: number; wins: number; losses: number }
+export interface LongMarket { id: number; title: string; phase: "open" | "running" | "settled" | "void"; openTs: number; lockTs: number; endTs: number; status: number; winner: number; pool: number; fee: number; feeBps: number; createSig: string | null; settleSig: string | null; note: string | null; options: LongOption[]; mine: { option: number; amount: number; payout: number | null; claimed: number; claim_sig: string | null }[] }
 export interface LeaderRow { user: string; volume: number; pnl: number; bets: number; wins: number; losses: number }
 
 export async function get<T>(path: string): Promise<T> {

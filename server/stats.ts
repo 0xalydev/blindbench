@@ -204,3 +204,36 @@ export function activity(marketId?: number, limit = 40) {
 export function poolHistory(marketId: number) {
   return db.prepare("SELECT ts, total_a AS a, total_b AS b FROM snapshots WHERE market_id = ? ORDER BY ts ASC").all(marketId);
 }
+
+/** One model's page: who it is, its record (all time + 7 days), pass rate by task type, health and its last 30 graded duels. */
+export function modelProfile(key: string) {
+  const info = modelByKey(key);
+  if (!info) return null;
+  const duels = marketsWhere("(model_a = ? OR model_b = ?) AND status != 0 AND score_a + score_b > 0 ORDER BY settled_ts DESC LIMIT 30", key, key).map((m) => {
+    const side = m.model_a === key ? SIDE_A : SIDE_B;
+    const opp = side === SIDE_A ? m.model_b : m.model_a;
+    const w = decideWinner(m.score_a, m.score_b, m.time_a, m.time_b);
+    return {
+      id: m.id, lane: m.lane, ts: m.settled_ts, currency: m.currency ?? "sol",
+      opponent: modelByKey(opp)?.name ?? opp, opponentKey: opp, opponentOrg: modelByKey(opp)?.org ?? "",
+      mine: side === SIDE_A ? m.score_a : m.score_b, theirs: side === SIDE_A ? m.score_b : m.score_a, tasks: m.task_count,
+      result: w === 0 ? "D" : w === side ? "W" : "L",
+    };
+  });
+  const h = db.prepare("SELECT verified, latency_ms, checked_ts, disabled_until FROM model_health WHERE key = ?").get(key) as { verified: number; latency_ms: number | null; checked_ts: number | null; disabled_until: number } | undefined;
+  const t = now();
+  const status = !h || !h.checked_ts ? "unchecked" : h.disabled_until > t ? "paused" : h.verified ? "working" : "not answering";
+  return {
+    key, name: info.name, org: info.org, id: info.openrouter, inPrice: info.inPrice ?? null, outPrice: info.outPrice ?? null, context: info.context ?? null,
+    reasoning: !!info.reasoning, status, probeLatencyMs: h?.latency_ms ?? null,
+    record: modelRecord(key), week: modelRecord(key, t - 7 * DAY), duels,
+  };
+}
+
+/** Holder-duel burns: total tokens burned and each burn with its transaction. */
+export function burns(limit = 50) {
+  const total = db.prepare("SELECT COALESCE(SUM(burn), 0) AS v, COUNT(*) AS n FROM markets WHERE burn_sig IS NOT NULL").get() as { v: number; n: number };
+  const items = (db.prepare("SELECT id, model_a, model_b, burn, burn_sig, settled_ts FROM markets WHERE burn_sig IS NOT NULL ORDER BY settled_ts DESC LIMIT ?").all(limit) as { id: number; model_a: string; model_b: string; burn: number; burn_sig: string; settled_ts: number }[])
+    .map((r) => ({ id: r.id, a: modelByKey(r.model_a)?.name ?? r.model_a, b: modelByKey(r.model_b)?.name ?? r.model_b, amount: r.burn, sig: r.burn_sig, ts: r.settled_ts }));
+  return { total: total.v, duels: total.n, items };
+}

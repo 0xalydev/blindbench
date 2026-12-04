@@ -14,10 +14,12 @@ import { Leaderboard } from "./pages/Leaderboard";
 import { Results } from "./pages/Results";
 import { Verify } from "./pages/Verify";
 import { Docs } from "./pages/Docs";
+import { ModelPage } from "./pages/Model";
+import { Weekly, WeeklyPage } from "./pages/Weekly";
 import { ReferralJoin } from "./components/referral";
 
 const NAV = [
-  ["/", "Fight card"], ["/markets", "Markets"], ["/records", "Records"], ["/leaderboard", "Leaderboard"], ["/results", "Results"], ["/portfolio", "My bets"], ["/docs", "Docs"],
+  ["/", "Fight card"], ["/markets", "Markets"], ["/weekly", "Weekly"], ["/records", "Records"], ["/leaderboard", "Leaderboard"], ["/results", "Results"], ["/portfolio", "My bets"], ["/docs", "Docs"],
 ] as const;
 
 function Header() {
@@ -84,7 +86,7 @@ function Footer() {
     <footer>
       <div className="wrap">
         <span>Blindbench · sealed AI model duels on Solana · {cfg ? `${(cfg.feeBps / 100).toFixed(cfg.feeBps % 100 ? 1 : 0)}% flat fee` : ""}</span>
-        <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}><Link to="/docs/how-it-works">How it works</Link><Link to="/docs/models">Models</Link><Link to="/docs/api">API</Link><Link to="/results">Results</Link><Link to="/docs/verify">Verify a duel</Link></span>
+        <span style={{ display: "flex", gap: 18, flexWrap: "wrap" }}><Link to="/docs/how-it-works">How it works</Link><Link to="/docs/models">Models</Link><Link to="/docs/api">API</Link><Link to="/results">Results</Link><Link to="/docs/verify">Verify a duel</Link><a href="https://x.com/Aly0xDev" target="_blank" rel="noreferrer">X (@Aly0xDev)</a></span>
       </div>
     </footer>
   );
@@ -122,6 +124,9 @@ export function App() {
                   <Route path="/leaderboard" element={<Leaderboard />} />
                   <Route path="/results" element={<Results />} />
                   <Route path="/verify/:id" element={<Verify />} />
+                  <Route path="/model/:key" element={<ModelPage />} />
+                  <Route path="/weekly" element={<Weekly />} />
+                  <Route path="/weekly/:id" element={<WeeklyPage />} />
                   <Route path="/docs" element={<Docs />} />
                   <Route path="/docs/:slug" element={<Docs />} />
                   <Route path="*" element={<NotFound />} />

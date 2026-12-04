@@ -11,7 +11,7 @@ import { log } from "./bus.ts";
 
 // payout / refund / fee move SOL from the pool wallet. Holder duels add: token_payout and token_refund (tokens
 // from the pool's token account), burn (losing-side tokens) and prize (SOL from the dev claim wallet).
-export type Purpose = "payout" | "refund" | "fee" | "token_payout" | "token_refund" | "burn" | "prize";
+export type Purpose = "payout" | "refund" | "fee" | "token_payout" | "token_refund" | "burn" | "prize" | "long_payout" | "long_fee";
 export const PER_TX = 8;
 
 // what each purpose marks as done / gives back when a transfer fails
@@ -47,6 +47,14 @@ const HANDLERS: Record<Purpose, { done: (id: number, sig: string) => void; relea
   prize: {
     done: (id, sig) => db.prepare("UPDATE positions SET prize_sig = ? WHERE prize_tx = ?").run(sig, id),
     release: (id) => db.prepare("UPDATE positions SET prize_tx = NULL WHERE prize_tx = ?").run(id),
+  },
+  long_payout: {
+    done: (id, sig) => db.prepare("UPDATE long_positions SET claimed = 1, claim_sig = ? WHERE payout_tx = ?").run(sig, id),
+    release: (id) => db.prepare("UPDATE long_positions SET payout_tx = NULL WHERE payout_tx = ?").run(id),
+  },
+  long_fee: {
+    done: (id, sig) => db.prepare("UPDATE long_markets SET fee_sig = ? WHERE fee_tx = ?").run(sig, id),
+    release: (id) => db.prepare("UPDATE long_markets SET fee_tx = NULL WHERE fee_tx = ?").run(id),
   },
 };
 
@@ -122,7 +130,11 @@ export function liabilities(): number {
   return q("SELECT SUM(p.amount_a + p.amount_b) AS v FROM positions p JOIN markets m ON m.id = p.market_id WHERE m.status = 0 AND m.currency != 'token'")
     + q("SELECT SUM(p.payout) AS v FROM positions p JOIN markets m ON m.id = p.market_id WHERE m.status != 0 AND p.claimed = 0 AND m.currency != 'token'")
     + q("SELECT SUM(fee) AS v FROM markets WHERE status = 1 AND fee > 0 AND fee_sig IS NULL")
-    + q("SELECT SUM(amount) AS v FROM bets WHERE status = 'refund' AND asset != 'token'");
+    + q("SELECT SUM(amount) AS v FROM bets WHERE status = 'refund' AND asset != 'token'")
+    // weekly long markets
+    + q("SELECT SUM(p.amount) AS v FROM long_positions p JOIN long_markets m ON m.id = p.market_id WHERE m.status = 0")
+    + q("SELECT SUM(p.payout) AS v FROM long_positions p JOIN long_markets m ON m.id = p.market_id WHERE m.status != 0 AND p.claimed = 0")
+    + q("SELECT SUM(fee) AS v FROM long_markets WHERE status = 1 AND fee > 0 AND fee_sig IS NULL");
 }
 
 export async function poolHealth() {

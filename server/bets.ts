@@ -9,7 +9,8 @@ import { env, pool } from "./env.ts";
 import { connection } from "./chain.ts";
 import { announce, log } from "./bus.ts";
 import { minBet, paused } from "./settings.ts";
-import { parseBetMemo, SIDE_A, STATUS } from "../shared/protocol.ts";
+import { parseBetMemo, parseLongBetMemo, SIDE_A, STATUS } from "../shared/protocol.ts";
+import { bookLongBet } from "./long.ts";
 import { poolTokenAccount, tokenInfoSync } from "./token.ts";
 
 export interface BetTx {
@@ -20,6 +21,8 @@ export interface BetTx {
   /** token account the tokens came from (refunds go back there); null for SOL */
   src: string | null;
   bet: { marketId: number; side: number } | null;
+  /** a weekly long-market bet ("bb1 long <id> <option>") instead of a duel bet */
+  long: { marketId: number; option: number } | null;
   problem: string | null;
 }
 
@@ -32,8 +35,13 @@ export function readBetTx(tx: ParsedTransactionWithMeta, poolAddr: string, tok: 
   const tokens = tok ? ixs.filter((ix) => (ix.program === "spl-token-2022" || ix.program === "spl-token")
     && (ix.parsed?.type === "transferChecked" || ix.parsed?.type === "transfer") && ix.parsed.info?.destination === tok.account) : [];
   if (!transfers.length && !tokens.length) return null; // not money in (our own payouts, memos, ...)
-  const memos = ixs.filter((ix) => ix.program === "spl-memo" && typeof ix.parsed === "string").map((ix) => parseBetMemo(ix.parsed)).filter(Boolean) as { marketId: number; side: number }[];
-  const memoProblem = memos.length !== 1 ? (memos.length ? "more than one bet memo" : "no bet memo (which duel and side?)") : null;
+  const texts = ixs.filter((ix) => ix.program === "spl-memo" && typeof ix.parsed === "string").map((ix) => ix.parsed as string);
+  const memos = texts.map(parseBetMemo).filter(Boolean) as { marketId: number; side: number }[];
+  const longs = texts.map(parseLongBetMemo).filter(Boolean) as { marketId: number; option: number }[];
+  const n = memos.length + longs.length;
+  const memoProblem = n !== 1 ? (n ? "more than one bet memo" : "no bet memo (which duel and side?)") : null;
+  const bet = n === 1 && memos.length === 1 ? memos[0] : null;
+  const long = n === 1 && longs.length === 1 ? longs[0] : null;
   if (tokens.length) {
     const ownerOf = (t: any) => (t.parsed.info.authority ?? t.parsed.info.multisigAuthority) as string;
     const owners = [...new Set(tokens.map(ownerOf))];
@@ -45,7 +53,7 @@ export function readBetTx(tx: ParsedTransactionWithMeta, poolAddr: string, tok: 
     else if (owners.length > 1) problem = "several senders in one transaction";
     else if (tokens.length > 1) problem = "more than one transfer in one bet";
     else problem = memoProblem;
-    return { from, lamports: amount, asset: "token", src: mine[0].parsed.info.source as string, bet: memos.length === 1 ? memos[0] : null, problem };
+    return { from, lamports: amount, asset: "token", src: mine[0].parsed.info.source as string, bet, long, problem };
   }
   const sources = [...new Set(transfers.map((t) => t.parsed.info.source as string))];
   const from = sources[0];
@@ -54,7 +62,7 @@ export function readBetTx(tx: ParsedTransactionWithMeta, poolAddr: string, tok: 
   if (sources.length > 1) problem = "several senders in one transaction";
   else if (transfers.length > 1) problem = "more than one transfer in one bet";
   else problem = memoProblem;
-  return { from, lamports, asset: "sol", src: null, bet: memos.length === 1 ? memos[0] : null, problem };
+  return { from, lamports, asset: "sol", src: null, bet, long, problem };
 }
 
 /** Wallets that top up the pool's fee reserve: the treasury (dev claim wallet) and POOL_FUNDERS. */
@@ -65,7 +73,23 @@ export function applyBet(sig: string, t: BetTx, blockTs: number, slot: number): 
   return db.transaction(() => {
     const seen = db.prepare("SELECT status FROM bets WHERE sig = ?").get(sig) as { status: string } | undefined;
     if (seen) return seen.status;
-    if (!t.bet && t.asset === "sol" && funders().has(t.from)) {
+    if (t.long && !t.problem) {
+      // weekly long market (SOL only)
+      const lm = t.long;
+      const reason = t.asset !== "sol" ? "weekly markets take SOL, not tokens" : paused() ? "betting is paused"
+        : bookLongBet(sig, t.from, t.lamports, blockTs, lm.marketId, lm.option, minBet());
+      if (reason) {
+        const refundMin = t.asset === "token" ? env.tokenRefundMin * (tokenInfoSync() ? 10 ** tokenInfoSync()!.decimals : 1e6) : Math.round(env.refundMinSol * 1e9);
+        const status = t.lamports >= refundMin ? "refund" : "kept";
+        db.prepare("INSERT INTO bets (sig, user, side, amount, block_ts, slot, status, reason, ts, asset, src, long_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)")
+          .run(sig, t.from, lm.option, t.lamports, blockTs, slot, status, reason, now(), t.asset, t.src, lm.marketId);
+        log("bets", `${sig.slice(0, 10)}… weekly #${lm.marketId} from ${t.from}: ${reason} -> ${status}`);
+        return status;
+      }
+      db.prepare("INSERT INTO bets (sig, user, side, amount, block_ts, slot, status, ts, asset, long_id) VALUES (?, ?, ?, ?, ?, ?, 'ok', ?, 'sol', ?)").run(sig, t.from, lm.option, t.lamports, blockTs, slot, now(), lm.marketId);
+      return "ok";
+    }
+    if (!t.bet && !t.long && t.asset === "sol" && funders().has(t.from)) {
       db.prepare("INSERT INTO bets (sig, user, amount, block_ts, slot, status, reason, ts) VALUES (?, ?, ?, ?, ?, 'deposit', 'reserve top-up', ?)").run(sig, t.from, t.lamports, blockTs, slot, now());
       return "deposit";
     }

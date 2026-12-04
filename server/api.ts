@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import { poolTokenAccount, tokenInfoSync } from "./token.ts";
+import { getLong, listLong, publicLong } from "./long.ts";
 import fs from "node:fs";
 import path from "node:path";
 import { env, lanesConfig, models, pool, ROOT } from "./env.ts";
@@ -122,6 +123,18 @@ export function createApp() {
         latencyMs: h?.latency_ms ?? null, checkedTs: h?.checked_ts ?? null, duels: rec.duels, winRate: rec.winRate,
         lanes: lanes.filter((l) => l.pairs === "auto" ? (l.maxOutputPrice === undefined || (m.outPrice ?? 0) <= l.maxOutputPrice) : l.pairs.some((p) => p.includes(m.key))).map((l) => l.key) };
     }));
+  });
+  api.get("/models/:key/profile", (req, res) => {
+    const p = S.modelProfile(String(req.params.key));
+    if (!p) return res.status(404).json({ error: "model not found" });
+    res.json(p);
+  });
+  api.get("/burns", (_req, res) => res.json(S.burns(50)));
+  api.get("/weekly", (req, res) => res.json(listLong(req.query.user ? String(req.query.user) : undefined)));
+  api.get("/weekly/:id", (req, res) => {
+    const m = getLong(Number(req.params.id));
+    if (!m || !m.onchain) return res.status(404).json({ error: "weekly market not found" });
+    res.json(publicLong(m, req.query.user ? String(req.query.user) : undefined));
   });
   api.get("/records", (req, res) => res.json(S.allRecords(req.query.days ? Number(req.query.days) : null).filter((r) => req.query.all ? true : r.duels > 0)));
   api.get("/leaderboard", (req, res) => res.json(S.leaderboard(req.query.days ? Number(req.query.days) : null)));

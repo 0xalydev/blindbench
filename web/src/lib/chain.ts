@@ -1,7 +1,7 @@
-import { Connection, PublicKey, Transaction, ComputeBudgetProgram, type TransactionInstruction } from "@solana/web3.js";
+import { Connection, PublicKey, SystemProgram, Transaction, ComputeBudgetProgram, type TransactionInstruction } from "@solana/web3.js";
 import type { WalletContextState } from "@solana/wallet-adapter-react";
 import { createTransferCheckedInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
-import { betInstructions, betMemo, explainError, memoIx } from "@shared/protocol.ts";
+import { betInstructions, betMemo, explainError, longBetMemo, memoIx } from "@shared/protocol.ts";
 import type { TokenConfig } from "./api";
 
 // All RPC goes through our server (/rpc) so no RPC key is ever exposed in the browser.
@@ -38,6 +38,17 @@ export interface BetReceipt { sig: string; status: string; reason?: string | nul
  *  server is told the signature and books it (or refunds it, with the reason, if it cannot count). */
 export async function placeBet(wallet: WalletContextState, pool: string, marketId: number, side: number, lamports: bigint): Promise<BetReceipt> {
   const sig = await send(wallet, betInstructions(wallet.publicKey!, new PublicKey(pool), marketId, side, lamports));
+  for (let i = 0; i < 6; i++) {
+    const r = await fetch("/api/bets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ signature: sig }) }).then((x) => x.json()).catch(() => null);
+    if (r && r.status && r.status !== "pending") return { sig, status: r.status, reason: r.reason };
+    await new Promise((res) => setTimeout(res, 1500));
+  }
+  return { sig, status: "pending" };
+}
+
+/** A weekly-market bet: SOL to the pool wallet + memo `bb1 long <id> <option>`. */
+export async function placeLongBet(wallet: WalletContextState, pool: string, marketId: number, option: number, lamports: bigint): Promise<BetReceipt> {
+  const sig = await send(wallet, [SystemProgram.transfer({ fromPubkey: wallet.publicKey!, toPubkey: new PublicKey(pool), lamports }), memoIx(longBetMemo(marketId, option), wallet.publicKey!)]);
   for (let i = 0; i < 6; i++) {
     const r = await fetch("/api/bets", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ signature: sig }) }).then((x) => x.json()).catch(() => null);
     if (r && r.status && r.status !== "pending") return { sig, status: r.status, reason: r.reason };

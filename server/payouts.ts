@@ -87,7 +87,10 @@ export async function payoutTick() {
       }
     }
 
-    // 4) holder duels: tokens back to winners / refunds, the losing side burned, SOL prizes from the dev claim wallet
+    // 4) weekly long markets: winners / refunds, then the fee to the treasury
+    if (await longTick()) sent = true;
+
+    // 5) holder duels: tokens back to winners / refunds, the losing side burned, SOL prizes from the dev claim wallet
     if (await tokenTick()) sent = true;
 
     // a finished duel is closed once every position, its fee, its burn and its prizes are paid
@@ -102,6 +105,43 @@ export async function payoutTick() {
     busy = false;
     if (sent) announce("payouts");
   }
+}
+
+async function longTick(): Promise<boolean> {
+  let sent = false;
+  // losing positions are done once the market is finished
+  db.prepare("UPDATE long_positions SET claimed = 1 WHERE claimed = 0 AND payout = 0 AND market_id IN (SELECT id FROM long_markets WHERE status != 0)").run();
+  const due = await sendable((db.prepare(`SELECT p.market_id, p.user, p.option, p.payout FROM long_positions p JOIN long_markets m ON m.id = p.market_id
+    WHERE m.status != 0 AND p.claimed = 0 AND p.payout > 0 AND p.payout_tx IS NULL ORDER BY p.market_id LIMIT ?`).all(PER_TX * 3) as { market_id: number; user: string; option: number; payout: number }[])
+    .map((x) => ({ ...x, to: x.user, lamports: x.payout })));
+  for (let i = 0; i < due.length; i += PER_TX) {
+    const batch = due.slice(i, i + PER_TX);
+    const need = batch.reduce((s, b) => s + b.payout, 0), have = await spendable();
+    if (need > have) { short("weekly payouts", need, have); break; }
+    const r = await sendTransfers("long_payout", (id) => {
+      const mark = db.prepare("UPDATE long_positions SET payout_tx = ? WHERE market_id = ? AND user = ? AND option = ? AND payout_tx IS NULL AND claimed = 0");
+      for (const b of batch) mark.run(id, b.market_id, b.user, b.option);
+      return (db.prepare("SELECT user AS t, payout AS l FROM long_positions WHERE payout_tx = ?").all(id) as { t: string; l: number }[]).map((x) => ({ to: x.t, lamports: x.l }));
+    });
+    if (r) { sent = true; log("payout", `${r.ok ? "paid" : "pending"} ${batch.length} weekly position(s) ${(r.lamports / 1e9).toFixed(4)} SOL ${r.sig}`); }
+  }
+  if (env.treasury) {
+    const fees = db.prepare("SELECT id, fee FROM long_markets WHERE status = 1 AND fee > 0 AND fee_sig IS NULL AND fee_tx IS NULL").all() as { id: number; fee: number }[];
+    const need = fees.reduce((s, f) => s + f.fee, 0);
+    if (fees.length && need <= (await spendable())) {
+      const r = await sendTransfers("long_fee", (id) => {
+        const mark = db.prepare("UPDATE long_markets SET fee_tx = ? WHERE id = ? AND fee_sig IS NULL AND fee_tx IS NULL");
+        for (const f of fees) mark.run(id, f.id);
+        const total = (db.prepare("SELECT COALESCE(SUM(fee), 0) AS v FROM long_markets WHERE fee_tx = ?").get(id) as { v: number }).v;
+        return [{ to: env.treasury, lamports: total }];
+      });
+      if (r) { sent = true; log("payout", `weekly fee ${(r.lamports / 1e9).toFixed(4)} SOL to treasury ${r.ok ? "sent" : "pending"} ${r.sig}`); }
+    }
+  }
+  db.prepare(`UPDATE long_markets SET closed = 1 WHERE status != 0 AND closed = 0
+    AND NOT EXISTS (SELECT 1 FROM long_positions p WHERE p.market_id = long_markets.id AND p.claimed = 0)
+    AND (status = 2 OR fee = 0 OR fee_sig IS NOT NULL)`).run();
+  return sent;
 }
 
 const TOKEN_PER_TX = 4; // each recipient may need its token account created, so fewer per transaction

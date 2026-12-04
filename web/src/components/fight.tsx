@@ -66,7 +66,7 @@ export function Poster({ m, tape, side, onSide, label = "Main event" }: { m: Mar
       <div className="billing">
         <div className="fn l">
           <small>Purple corner · {m.a.org}</small>
-          {splitName(m.a.name).map((p, i) => <span key={i}>{p}{i === 0 && <br />}</span>)}
+          <Link to={`/model/${m.a.key}`} className="mlink">{splitName(m.a.name).map((p, i) => <span key={i}>{p}{i === 0 && <br />}</span>)}</Link>
           {done && m.winner === 1 && <div><span className="crown">WINNER</span></div>}
         </div>
         <div className="vs">
@@ -80,7 +80,7 @@ export function Poster({ m, tape, side, onSide, label = "Main event" }: { m: Mar
         </div>
         <div className="fn r">
           <small>Green corner · {m.b.org}</small>
-          {splitName(m.b.name).map((p, i) => <span key={i}>{p}{i === 0 && <br />}</span>)}
+          <Link to={`/model/${m.b.key}`} className="mlink">{splitName(m.b.name).map((p, i) => <span key={i}>{p}{i === 0 && <br />}</span>)}</Link>
           {done && m.winner === 2 && <div><span className="crown">WINNER</span></div>}
         </div>
       </div>
